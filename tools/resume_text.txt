@@ -1,0 +1,138 @@
+ 
+ONAOPEMIPO ROBERTS  
+FULLSTACK ENGINEER| MOBILE DEVELOPER | QA SPECIALIST 
+ 
+PORTFOLIO: HTTPS://OPEMIPOROBERTSPORTFOLIO.NETLIFY.APP/ GITHUB: ROBERTSOPEMIPO (GITHUB.COM)  
+ 
+ 
+ 
+ 
+ Nigeria  opemipo.roberts37@gmail.com  +234 9034419264  Opemipo Roberts 
+SELF-SUMMARY 
+Result-oriented Software Engineer with extensive experience in Web Development , Mobile Frontend Engineering , and Quality Assurance . 
+Diverse background in building enterprise -grade applications using C# (ASP.NET Core) , Angular, React, and Laravel. Proven tr ack record of 
+optimizing system performance, conducting rigorous Unit & Integration Testing , and delivering responsive mobile solutions. Adept at 
+collaborating with cross -functional teams to drive product growth, demonstrated by a 5% client increase  in previous projects and successful 
+delivery of remote international technical consultations.  
+TRAININGS & CERTIFICATIONS 
+EC-COUNCIL 
+ CCT(Certified Cybersecurity Technician) 
+COREN CERTIFICATION-2024 
+Certificate of Achievement: Website Development  
+Program | Don-Clem Ltd (2025) 
+IWCF 
+ Level 1 
+COURSERA 
+ Introduction to R programming for Data Science  
+ Python For Data Science, AI & Development 
+ Google Data Analytics Capstone: Complete a Case 
+Study  
+ Foundation: Data, Data, Everywhere  
+ Sensors and Sensor Circuit Design  
+ Motors and Motor Control Circuits 
+ Building Arduino Robots and Devices 
+NEW HORIZONS 
+ Diploma in Graphics and Multimedia  
+ Java Programming  
+ Python Programming 
+ Cisco Certified Network Associate 
+MOAT ACADEMY 
+ Web Application Training 
+ 
+  
+ 
+ 
+ 
+ 
+ 
+ 
+PROGRAMMING LANGUAGES 
+HTML, JavaScript, Java, CSS, Tailwind CSS, XML, Ajax, Bootstrap, React js, Python, 
+Django, Vanilla PHP, Laravel, jQuery, WordPress, Angular, C#, React Native 
+PLATFORMS 
+NetBeans, Visual Studio Code, Postman, Anaconda, Jupiter, PyCharm, Figma, 
+Canva, Visual Studio, Git Bash, MATLAB, Microsoft Office (Word, PowerPoint, Excel, 
+etc.).  
+DATABASES & DEVOPs 
+MySQL, PostgreSQL, SQL Server, Entity Framework Core, Git/GitHub, CI/CD  
+Pipelines, Postman (API Testing). 
+Quality Assurance (QA) 
+Unit Testing, Debugging, Integration Testing, Performance Optimization, Code 
+Reviews, User Acceptance Testing (UAT). 
+API 
+Rest APIs 
+METHODOLOGIES 
+Trello, Kanban, Odoo. 
+
+ 
+ 
+PROFESSIONAL EXPERIENCE 
+AIICO INSURANCE, NIGERIA                  Mar. 2025 – Present 
+Junior Software Developer 
+ API & Data Integrity: Build and consume secure RESTful APIs, managing complex database operations with Entity Framework 
+Core and SQL Server to ensure 100% data integrity across systems. 
+ Enterprise Application Development: Architect and maintain scalable enterprise web applications using C# (ASP.NET Core) and 
+Angular, ensuring high availability for internal and external users 
+ QA & Testing Leadership: Lead debugging and Unit Testing protocols to improve code quality, significantly reducing production 
+errors and downtime. 
+ Agile Collaboration: actively participate in Agile  sprints and code reviews, translating business requirements into functional, 
+high-performance software solutions. 
+ DevOps: Manage version control and deployment workflows using Git and CI/CD pipelines 
+DOM-CLEM TECHNOLOGY LTD (UK), NIGERIA          Feb. 2025 – Jun. 2025 
+Web & Mobile Developer (Contract/Remote) 
+ Mobile App Development: Successfully developed the Backup Restore screen for the PalConnects App, ensuring seamless data recovery 
+for users. 
+ React Native Optimization: Conducted in-depth research on React Native best practices to standardize team coding styles and improve 
+mobile project collaboration. 
+ Frontend Engineering: Engineered the frontend architecture for the IT Mobile Application website and the company’s IT Consulting  
+platform, ensuring 100% responsiveness. 
+ Version Control: Managed specific GitHub branches for critical app features, maintaining a clean commit history and facilitating smooth 
+team merges. 
+ 
+Novaji Introserve Nig Ltd                               Jan. 2024 – June. 2024 
+Junior Software Engineer 
+ Operational efficiency: utilized odoo to manage business operations, enhancing workflow efficiency for internal teams. 
+ Client web solutions: designed and developed responsive websites for clients (cider global, mikovi security) using wordpress, 
+improving their digital brand presence 
+ Technical support: provided troubleshooting and technical support for client software applications, ensuring high availability 
+and customer satisfaction.  
+SYRECOM LIMITED, NIGERIA                                Mar. 2023 – Mar. 2024 
+Junior Software Engineer 
+ Full Stack Integration: Developed high-quality software solutions using React JS, MySQL, and Java, ensuring seamless data flow across 
+banking platforms 
+ QA Collaboration: Partnered with QA teams to conduct thorough component testing, ensuring high standards of quality and reliability 
+prior to release. 
+ API Development: Designed custom REST APIs using Python and Django to structure internal production workflow tracking systems. 
+FREELANCE                                                                         Feb. 2021 – Till 
+Date 
+Junior Software Engineer 
+ Built a Responsive Freelance website, where creatives can display their works and reach out to other creatives to connect and 
+collaborate.  
+ Designed a responsive website for a fruit company, FruitNaturel, which since launch has resulted in an increase in awareness of the 
+organization and the products it sells. 
+ 
+ Designed an E-library website (www.cislib.com). 
+ Wrote clean, efficient, and well-documented codes that met industry standards. 
+ Collaborated with cross-functional teams, including designers, developers, and QA engineers, to deliver high-quality software products 
+within project timelines. 
+GINGER STUDIOS, NIGERIA                  Oct. 2020 – Jan. 2021 
+Junior Software Engineer 
+ Impact: Collaborated on the social media manager website creation, resulting in a 5% increase in client 
+acquisition. 
+ Application Maintenance:  Developed and maintained PHP applications on premium service platforms, 
+conducting thorough testing and debugging. 
+SKILLS & ATTRIBUTES 
+ Creative Ability to communicate complex ideas effectively both verbally and in writing. 
+ Fluent in scripting (Python and JavaScript) and object-oriented programming languages (Java and Python). 
+ Good use of Microsoft productivity tools (Word, Excel, Access, Projects, and PowerPoint). 
+ Strong appreciation for development and willingness to upskill professionally. 
+ Effective interpersonal skills and ability to maintain a positive working relationship with others.  
+ Attention to detail and willingness to work and improve on feedback. 
+ Ability to perform well under pressure/ tight deadlines, prioritize tasks accordingly, and work under minimal supervision.  
+ 
+ 
+ACADEMIC BACKGROUND 
+COVENANT UNIVERSITY, NIGERIA                                              2021 
+Bachelor of Science: Industrial Physics – Renewable Energy 
+REFERENCE 
+Available on Request 

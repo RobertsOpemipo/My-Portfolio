@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────
+   DESIGN TOKENS
+   Layer 1 (primitive) → Layer 2 (semantic, below) → Layer 3 (Tailwind utilities via @theme inline).
+   Components only ever use semantic utilities: bg-bg, text-fg, border-line, bg-accent …
+   ────────────────────────────────────────────────────────────── */
+
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+/* Template variants: resolved by the pre-paint script, so SSR markup never shifts (CLS 0) */
+@custom-variant grace (&:where([data-theme="grace"] *));
+@custom-variant court (&:where([data-theme="court"] *));
+@custom-variant studio (&:where([data-theme="studio"] *));
+@custom-variant circuit (&:where([data-theme="circuit"] *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elev: var(--bg-elev);
+  --color-sunken: var(--bg-sunken);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-2: var(--accent-2);
+
+  --font-display: var(--theme-font-display);
+  --font-body: var(--theme-font-body);
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-card: var(--r-card);
+  --radius-control: var(--r-control);
+
+  --shadow-e1: var(--e1);
+  --shadow-e2: var(--e2);
+  --shadow-e3: var(--e3);
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Fluid type scale: 1.25 ratio at 320px → 1.333 at 1440px */
+  --text-step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --text-step-0: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --text-step-1: clamp(1.25rem, 1.17rem + 0.36vw, 1.5rem);
+  --text-step-2: clamp(1.56rem, 1.41rem + 0.68vw, 2rem);
+  --text-step-3: clamp(1.95rem, 1.68rem + 1.2vw, 2.66rem);
+  --text-step-4: clamp(2.44rem, 1.96rem + 2.2vw, 3.55rem);
+  --text-step-5: clamp(2.6rem, 1.8rem + 4.4vw, 5.6rem);
+
+  --breakpoint-xs: 22.5rem; /* 360 */
+}
+
+:root {
+  /* Motion primitives */
+  --dur-1: 150ms; /* hover, press */
+  --dur-2: 250ms; /* toggles, chips */
+  --dur-3: 400ms; /* dialogs, drawers */
+  --dur-4: 700ms; /* section reveals */
+
+  /* Spacing rhythm: 4px base, sections step on 8 */
+  --section-y: clamp(4rem, 3rem + 5vw, 8rem);
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  --maxw: 80rem; /* 1280 content, centred on 1440+ */
+
+  --bottom-nav-h: 4rem;
+  color-scheme: light dark;
+}
+
+/* ── GRACE ─────────────────────────────────────────────── */
+[data-theme="grace"] {
+  --theme-font-display: var(--font-fraunces), Georgia, serif;
+  --theme-font-body: var(--font-inter), system-ui, sans-serif;
+  --r-card: 1.25rem;
+  --r-control: 999px;
+}
+[data-theme="grace"][data-mode="light"] {
+  --bg: #fbf8f3; --bg-elev: #ffffff; --bg-sunken: #f3ede3;
+  --fg: #1f1a14; --fg-muted: #5e5548; --border: #e6ddcf;
+  --accent: #9a6a12; --accent-fg: #ffffff; --accent-ink: #8a5f0f; --accent-2: #e9c46a;
+  --e1: 0 1px 2px rgb(60 40 10 / 0.06);
+  --e2: 0 1px 2px rgb(60 40 10 / 0.05), 0 8px 24px -8px rgb(60 40 10 / 0.14);
+  --e3: 0 2px 4px rgb(60 40 10 / 0.06), 0 24px 48px -12px rgb(60 40 10 / 0.22);
+}
+[data-theme="grace"][data-mode="dark"] {
+  --bg: #14110d; --bg-elev: #1d1913; --bg-sunken: #0f0d0a;
+  --fg: #f5efe6; --fg-muted: #b8ad9c; --border: #2e2820;
+  --accent: #e3b55b; --accent-fg: #1a1206; --accent-ink: #e8c27a; --accent-2: #9a6a12;
+}
+
+/* ── COURT ─────────────────────────────────────────────── */
+[data-theme="court"] {
+  --theme-font-display: var(--font-bricolage), system-ui, sans-serif;
+  --theme-font-body: var(--font-bricolage), system-ui, sans-serif;
+  --r-card: 0.75rem;
+  --r-control: 0.5rem;
+}
+[data-theme="court"][data-mode="dark"] {
+  --bg: #0d0d0f; --bg-elev: #17171a; --bg-sunken: #08080a;
+  --fg: #f7f5f2; --fg-muted: #a8a29e; --border: #27272a;
+  --accent: #ff6b1a; --accent-fg: #160800; --accent-ink: #ff8a47; --accent-2: #fde68a;
+}
+[data-theme="court"][data-mode="light"] {
+  --bg: #fff8f1; --bg-elev: #ffffff; --bg-sunken: #fdebd8;
+  --fg: #1a120b; --fg-muted: #5c4a3b; --border: #f1dcc5;
+  --accent: #c2410c; --accent-fg: #ffffff; --accent-ink: #b23a0a; --accent-2: #f59e0b;
+}
+
+/* ── STUDIO ────────────────────────────────────────────── */
+[data-theme="studio"] {
+  --theme-font-display: var(--font-syne), system-ui, sans-serif;
+  --theme-font-body: var(--font-inter), system-ui, sans-serif;
+  --r-card: 1.75rem;
+  --r-control: 999px;
+}
+[data-theme="studio"][data-mode="dark"] {
+  --bg: #0a0816; --bg-elev: #141027; --bg-sunken: #06050f;
+  --fg: #f1eeff; --fg-muted: #a9a3c8; --border: #251f44;
+  --accent: #a78bfa; --accent-fg: #0e0820; --accent-ink: #c4b5fd; --accent-2: #f472b6;
+}
+[data-theme="studio"][data-mode="light"] {
+  --bg: #f7f5ff; --bg-elev: #ffffff; --bg-sunken: #ece8fb;
+  --fg: #160f33; --fg-muted: #544c78; --border: #ddd6f7;
+  --accent: #6d28d9; --accent-fg: #ffffff; --accent-ink: #5b21b6; --accent-2: #db2777;
+}
+
+/* ── CIRCUIT ───────────────────────────────────────────── */
+[data-theme="circuit"] {
+  --theme-font-display: var(--font-jetbrains), ui-monospace, monospace;
+  --theme-font-body: var(--font-space), system-ui, sans-serif;
+  --r-card: 0.25rem;
+  --r-control: 0.25rem;
+}
+[data-theme="circuit"][data-mode="dark"] {
+  --bg: #050a07; --bg-elev: #0b140f; --bg-sunken: #030604;
+  --fg: #dcfce7; --fg-muted: #86a894; --border: #163222;
+  --accent: #34d399; --accent-fg: #03140b; --accent-ink: #4ade80; --accent-2: #22d3ee;
+}
+[data-theme="circuit"][data-mode="light"] {
+  --bg: #f4fbf6; --bg-elev: #ffffff; --bg-sunken: #e5f4ea;
+  --fg: #06210f; --fg-muted: #3f5e4b; --border: #cfe6d6;
+  --accent: #047857; --accent-fg: #ffffff; --accent-ink: #065f46; --accent-2: #0e7490;
+}
+
+/* Dark-mode elevation: shadows are invisible on dark, so lift with a hairline highlight instead */
+[data-mode="dark"] {
+  --e1: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --e2: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.7);
+  --e3: 0 0 0 1px rgb(255 255 255 / 0.08), 0 28px 60px -16px rgb(0 0 0 / 0.85);
+}
+
+/* ── BASE ──────────────────────────────────────────────── */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  background: var(--bg);
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--theme-font-body);
+  font-size: var(--text-step-0);
+  line-height: 1.6;
+  min-height: 100dvh;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--dur-3) ease, color var(--dur-3) ease;
+}
+h1, h2, h3, .font-display {
+  font-family: var(--theme-font-display);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+[data-theme="circuit"] h1, [data-theme="circuit"] h2 { letter-spacing: -0.04em; }
+[data-theme="court"] h1, [data-theme="court"] h2 { text-transform: uppercase; letter-spacing: -0.03em; }
+p { text-wrap: pretty; }
+
+::selection { background: var(--accent); color: var(--accent-fg); }
+
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Mobile bottom-nav clearance + notch safe areas */
+@media (max-width: 767.98px) {
+  body { padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); }
+}
+
+.container-x {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.section-y { padding-block: var(--section-y); }
+
+/* Isolate heavy sections so style/layout work stays local (CSS containment) */
+.contain-section { contain: layout paint style; }
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Grain overlay for Grace / Court: GPU-cheap, a static data-URI noise */
+.grain::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+[data-mode="dark"] .grain::after { mix-blend-mode: screen; opacity: 0.04; }
+
+/* Circuit grid backdrop */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--accent) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--accent) 10%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%);
+}
+
+/* Skeleton shimmer (transform-only animation, compositor friendly) */
+.skeleton {
+  position: relative; overflow: hidden;
+  background: color-mix(in oklab, var(--fg) 6%, transparent);
+}
+.skeleton::after {
+  content: ""; position: absolute; inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--fg) 8%, transparent), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* Marquee for the stack ribbon */
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+.marquee-track { animation: marquee 40s linear infinite; will-change: transform; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* Equaliser bars (Studio accent) */
+@keyframes eq { 0%,100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+.eq-bar { transform-origin: bottom; animation: eq 1s ease-in-out infinite; }
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Hover only where a real pointer exists, so touch never gets stuck hover states */
+@media (hover: hover) and (pointer: fine) {
+  .lift { transition: transform var(--dur-2) var(--ease-out-expo), box-shadow var(--dur-2) var(--ease-out-expo); }
+  .lift:hover { transform: translateY(-4px); box-shadow: var(--e3); }
+}
+
+dialog::backdrop { background: rgb(0 0 0 / 0.55); backdrop-filter: blur(6px); }

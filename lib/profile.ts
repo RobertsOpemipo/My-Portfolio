@@ -1,46 +1,25 @@
 export const profile = {
   name: "Opemipo Roberts",
+  first: "Opemipo",
+  last: "Roberts",
   fullName: "Onaopemipo Roberts",
   role: "Full-stack engineer",
   location: "Nigeria",
-  headline: "I build calm software for busy people.",
+  email: "opemipo.roberts37@gmail.com",
+  github: "https://github.com/RobertsOpemipo",
+  lede: "Full-stack engineer in Nigeria, building web and mobile products end to end.",
   intro:
-    "Full-stack engineer working across Next.js, Go, Angular and React Native. I ship newsroom workflows, retail point-of-sale systems, learning platforms and offline-first mobile apps, often with a 3D touch.",
-  // TODO: replace with the address you want public. Left blank, the contact form links to GitHub instead.
-  email: "",
-  resumeUrl: "",
-  socials: [
-    { label: "GitHub", href: "https://github.com/RobertsOpemipo" },
+    "I work across Go and Postgres back ends, Next.js and Angular front ends, and React Native apps. Recent work includes a newsroom clearance platform, a point-of-sale system for small retailers and an offline-first receipt scanner for Lagos shoppers.",
+  availability: "Open to freelance projects and full-time roles.",
+  approach: [
+    "I care most about the parts people don't notice until they break: permissions enforced on the server, forms that explain their errors, apps that keep working when the network drops.",
+    "Most of my projects start with one person's real workflow, like a desk editor clearing stories, a shop owner closing the day or a sound engineer patching a stage, and stay close to it.",
   ],
-  verse: {
-    text: "Whatever you do, work at it with all your heart, as working for the Lord.",
-    ref: "Colossians 3:23",
-  },
-  beyond: [
-    {
-      key: "faith",
-      title: "Faith first",
-      body: "I serve on the sound team at church, which is why one of my favourite builds is a 3D patch guide for our stage boxes and amp racks.",
-    },
-    {
-      key: "music",
-      title: "Music",
-      body: "Mixing desks, signal flow and a playlist for every kind of bug. Rhythm is a big part of how I think about motion in UI.",
-    },
-    {
-      key: "ball",
-      title: "Basketball",
-      body: "Pickup runs keep me honest. Good teams share the ball, and good codebases share their components.",
-    },
-    {
-      key: "tech",
-      title: "Tech",
-      body: "From ALX low-level C (shells, printf, Monty) to Go APIs with Postgres row-level security, I like knowing how things work underneath.",
-    },
-  ],
+  offline: "Away from the keyboard: music and basketball.",
   stack: [
-    "TypeScript", "Next.js", "React", "Angular", "React Native / Expo", "Go",
-    "PostgreSQL", "Supabase", "Prisma", "Tailwind CSS", "Three.js / R3F", "Motion",
-    "Python", "C", "Docker", "Vercel",
+    "TypeScript", "Go", "Python", "C",
+    "Next.js", "React", "Angular", "React Native",
+    "PostgreSQL", "Supabase", "Prisma", "Docker",
+    "Tailwind CSS", "Three.js", "Motion", "Vercel",
   ],
 } as const;

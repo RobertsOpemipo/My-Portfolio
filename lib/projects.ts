@@ -12,9 +12,6 @@ export interface Project {
   live?: string;
   repo?: string;
   featured?: boolean;
-  /** Two-stop gradient for the generated cover art. No image downloads keeps LCP low. */
-  cover: [string, string];
-  glyph: string;
 }
 
 const gh = (r: string) => `https://github.com/RobertsOpemipo/${r}`;
@@ -32,8 +29,6 @@ export const projects: Project[] = [
     live: "https://news-central-task-website.vercel.app",
     repo: gh("News-Central-Task-Website"),
     featured: true,
-    cover: ["#1E3A8A", "#0EA5E9"],
-    glyph: "TD",
   },
   {
     slug: "apex-retail",
@@ -47,14 +42,12 @@ export const projects: Project[] = [
     live: "https://sme-tracker-beige.vercel.app",
     repo: gh("sme-tracker"),
     featured: true,
-    cover: ["#065F46", "#84CC16"],
-    glyph: "AR",
   },
   {
     slug: "cc-sound",
-    title: "Celebration Church Sound Team",
+    title: "Stage Sound Setup",
     summary:
-      "Setup, teardown and patch lookup for our church sound system, with interactive 3D stage boxes and amp racks the volunteers can rotate.",
+      "Setup, teardown and patch lookup for a live sound team, with interactive 3D stage boxes and amp racks volunteers can rotate on their phones.",
     highlights: ["Patch list confirmed by the sound team", "Interactive 3D hardware", "Built for Sunday-morning use on phones"],
     stack: ["Next.js", "React Three Fiber", "Three.js", "Motion"],
     categories: ["3D", "Web"],
@@ -62,8 +55,6 @@ export const projects: Project[] = [
     live: "https://cc-sound-setup.vercel.app",
     repo: gh("cc-sound-setup"),
     featured: true,
-    cover: ["#7C2D12", "#F59E0B"],
-    glyph: "CC",
   },
   {
     slug: "levelfolio",
@@ -77,8 +68,6 @@ export const projects: Project[] = [
     live: "https://levelfolio.vercel.app",
     repo: gh("levelfolio"),
     featured: true,
-    cover: ["#44403C", "#D6D3D1"],
-    glyph: "LF",
   },
   {
     slug: "vaultside",
@@ -91,8 +80,6 @@ export const projects: Project[] = [
     year: 2026,
     repo: gh("vaultside"),
     featured: true,
-    cover: ["#0F172A", "#6366F1"],
-    glyph: "VS",
   },
   {
     slug: "iye",
@@ -105,8 +92,6 @@ export const projects: Project[] = [
     year: 2026,
     repo: gh("lagos-price-intel"),
     featured: true,
-    cover: ["#166534", "#FACC15"],
-    glyph: "IY",
   },
   {
     slug: "kcal-coach",
@@ -117,8 +102,6 @@ export const projects: Project[] = [
     categories: ["Mobile", "AI"],
     year: 2026,
     repo: gh("kcal-coach"),
-    cover: ["#365314", "#A3E635"],
-    glyph: "KC",
   },
   {
     slug: "aethelgard",
@@ -131,8 +114,6 @@ export const projects: Project[] = [
     year: 2026,
     live: "https://real-estate-minimal.vercel.app",
     repo: gh("real-estate-minimal"),
-    cover: ["#78716C", "#E7E5E4"],
-    glyph: "AE",
   },
   {
     slug: "life-energy",
@@ -144,8 +125,6 @@ export const projects: Project[] = [
     year: 2026,
     live: "https://life-energy-rho.vercel.app",
     repo: gh("life-energy"),
-    cover: ["#0C4A6E", "#22D3EE"],
-    glyph: "LE",
   },
   {
     slug: "pantry",
@@ -156,8 +135,6 @@ export const projects: Project[] = [
     categories: ["Mobile", "Full-stack"],
     year: 2026,
     repo: gh("pantry-macro-planner"),
-    cover: ["#9A3412", "#FDBA74"],
-    glyph: "PM",
   },
   {
     slug: "ideator",
@@ -168,8 +145,6 @@ export const projects: Project[] = [
     categories: ["AI"],
     year: 2026,
     repo: gh("weekly-ai-ideator"),
-    cover: ["#581C87", "#E879F9"],
-    glyph: "ID",
   },
   {
     slug: "fin-dash",
@@ -181,8 +156,6 @@ export const projects: Project[] = [
     year: 2025,
     live: "https://opemiporoberts-financial-dashboard.vercel.app",
     repo: gh("opemiporoberts-financial-dashboard"),
-    cover: ["#1E293B", "#38BDF8"],
-    glyph: "FD",
   },
   {
     slug: "angular-sites",
@@ -194,8 +167,6 @@ export const projects: Project[] = [
     year: 2025,
     live: "https://barnly-iota.vercel.app",
     repo: gh("Barnly"),
-    cover: ["#9F1239", "#FB7185"],
-    glyph: "NG",
   },
   {
     slug: "alx-c",
@@ -206,8 +177,6 @@ export const projects: Project[] = [
     categories: ["Systems"],
     year: 2023,
     repo: gh("simple_shell"),
-    cover: ["#111827", "#4B5563"],
-    glyph: "C",
   },
 ];
 

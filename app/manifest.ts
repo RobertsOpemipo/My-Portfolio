@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Opemipo",
     start_url: "/",
     display: "standalone",
-    background_color: "#f7f5f2",
-    theme_color: "#f7f5f2",
+    background_color: "#e8eaed",
+    theme_color: "#e8eaed",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

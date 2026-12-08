@@ -2,7 +2,7 @@
 
 **Target:** a personal portfolio for recruiters, clients and church or community partners. Most of them arrive from a link on a phone (WhatsApp, LinkedIn, X), so the site is built mobile-first.
 
-**Update:** the default is now **Soft**: minimal and warm, with a sage accent `#4F6354` on paper `#F7F5F2`, light Fraunces headings, a single matte clay cross, projects as a plain index list, no marquee, glow or grain, and template switching turned off. Contrast: fg 13.3:1, muted 4.9:1, button 6.5:1 (light); 14.8 / 6.8 / 8.9 (dark). Grace, Court, Studio and Circuit remain in the code as alternatives.
+**Superseded design:** the visual direction in sections 4 and 5 (multiple templates) has been replaced by a single identity. See [DESIGN.md](DESIGN.md) for the current palette, type and character. The responsive, performance, accessibility, testing and rollout guidance below still applies.
 
 **Status:** implemented in this repo. Each section below describes what was built, the values it uses, and what to do next.
 

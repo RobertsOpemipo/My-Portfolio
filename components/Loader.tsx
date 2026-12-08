@@ -51,7 +51,7 @@ export function Loader() {
           html.dataset.intro = "seen";
           setPhase("gone");
         }, 700);
-      }, reduce ? 150 : 650); // a short wave before the curtain lifts
+      }, reduce ? 150 : 1050); // a hop and a short wave before the curtain lifts
     };
 
     const tick = (now: number) => {

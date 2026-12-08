@@ -125,3 +125,75 @@ html.intro-lock { overflow: hidden; }
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ──────────────────────────────────────────────────────────────
+   MOTION TEXT PRIMITIVES
+   rise   – letters slide up out of a mask (name, headings, footer)
+   blur   – words sharpen into place (lede, intro)
+   roll   – letters roll to a copy of themselves on hover (nav, buttons, titles)
+   All are transform/opacity/filter only, so they stay on the compositor.
+   ────────────────────────────────────────────────────────────── */
+:root { --rise-ease: cubic-bezier(0.19, 1, 0.22, 1); }
+
+/* rise: .rise > .w (word mask) > .c (char, --i = index) */
+.rise .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.rise .c { display: inline-block; will-change: transform; }
+.js .rise:not(.in) .c { transform: translate3d(0, 108%, 0) rotate(6deg); }
+.rise.in .c {
+  animation: rise 1100ms var(--rise-ease) both;
+  animation-delay: calc(var(--d, 0ms) + var(--i) * 32ms);
+}
+@keyframes rise {
+  from { transform: translate3d(0, 108%, 0) rotate(6deg); }
+  to { transform: none; }
+}
+
+/* blur: .blur > .bw (--i) */
+.blur .bw { display: inline-block; white-space: pre; }
+.js .blur:not(.in) .bw { opacity: 0; filter: blur(10px); transform: translate3d(0, 0.35em, 0); }
+.blur.in .bw {
+  animation: blurin 900ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--d, 0ms) + var(--i) * 22ms);
+}
+@keyframes blurin {
+  from { opacity: 0; filter: blur(10px); transform: translate3d(0, 0.35em, 0); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+
+/* fade-up for small blocks (buttons, meta) */
+.js .up:not(.in) { opacity: 0; transform: translate3d(0, 16px, 0); }
+.up.in { animation: up 900ms var(--ease-out-expo) both; animation-delay: var(--d, 0ms); }
+@keyframes up { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+
+/* a rule that draws itself */
+.js .draw:not(.in) { transform: scaleX(0); }
+.draw { transform-origin: left; }
+.draw.in { animation: draw 1200ms var(--rise-ease) both; animation-delay: var(--d, 0ms); }
+@keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* roll: .roll > .r (--i), each with a copy underneath via data-c */
+.roll { display: inline-flex; flex-wrap: wrap; overflow: hidden; line-height: 1.15; padding-block: 0.05em; vertical-align: bottom; }
+.roll .r { position: relative; display: inline-block; white-space: pre; transition: transform 550ms var(--rise-ease); transition-delay: calc(var(--i) * 14ms); }
+.roll .r::after { content: attr(data-c); position: absolute; left: 0; top: 112%; }
+@media (hover: hover) {
+  .roll-host:hover .roll .r, .roll-host:focus-visible .roll .r { transform: translate3d(0, -112%, 0); }
+}
+
+/* infinite marquee track (speed driven from JS) */
+.marquee-row { display: flex; width: max-content; will-change: transform; }
+
+/* outline type for the second marquee row */
+.outline { color: transparent; -webkit-text-stroke: 1.25px var(--graphite); }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .rise:not(.in) .c, .js .blur:not(.in) .bw, .js .up:not(.in), .js .draw:not(.in) { opacity: 1; filter: none; transform: none; }
+  .roll-host:hover .roll .r { transform: none; }
+}
+
+/* Lenis drives scrolling; native smooth-scroll would fight it */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* footer wordmark: letters rise as the curtain opens (progress in --p, 0..1, set from JS) */
+.wordmark .c { display: inline-block; transform: translate3d(0, calc((1 - var(--p, 1)) * (60% + var(--i) * 9%)), 0); opacity: calc(0.2 + var(--p, 1) * 0.8); }

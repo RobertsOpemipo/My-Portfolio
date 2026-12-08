@@ -53,30 +53,98 @@ function LookAt({ y }: { y: number }) {
 }
 const glProps = { antialias: true, alpha: true, powerPreference: "default" as const };
 
+/* ── soft contact shadow (a radial-gradient sprite, no shadow maps) ── */
+function useShadowTexture() {
+  return useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d")!;
+    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grd.addColorStop(0, "rgba(0,0,0,0.38)");
+    grd.addColorStop(0.5, "rgba(0,0,0,0.14)");
+    grd.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+}
+const Shadow = ({ r = 0.6, ...props }: { r?: number } & React.ComponentProps<"mesh">) => {
+  const tex = useShadowTexture();
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} {...props}>
+      <planeGeometry args={[r * 2, r * 1.2]} />
+      <meshBasicMaterial map={tex} transparent depthWrite={false} />
+    </mesh>
+  );
+};
+
 /* ── LOADER: the boy walks along the bar as it fills ──── */
 export interface LoaderSignal { progress: number; speed: number; done: boolean }
+
+/** Little puffs kicked up at each footstep. Fixed pool, no allocation per frame. */
+function useDust(count = 10) {
+  const group = useRef<THREE.Group>(null);
+  const life = useRef(new Float32Array(count));
+  const next = useRef(0);
+  const spawn = (x: number, y: number) => {
+    const g = group.current;
+    if (!g) return;
+    const i = next.current++ % count;
+    const m = g.children[i];
+    m.position.set(x + (Math.random() - 0.5) * 0.08, y, (Math.random() - 0.5) * 0.15);
+    life.current[i] = 1;
+  };
+  useFrame((_, dt) => {
+    const g = group.current;
+    if (!g) return;
+    g.children.forEach((m, i) => {
+      const l = (life.current[i] = Math.max(0, life.current[i] - dt * 1.9));
+      const mesh = m as THREE.Mesh;
+      mesh.visible = l > 0;
+      const k = 1 - l;
+      mesh.scale.setScalar(0.03 + k * 0.09);
+      mesh.position.y += dt * 0.18 * l;
+      (mesh.material as THREE.MeshBasicMaterial).opacity = l * 0.55;
+    });
+  });
+  return { group, spawn, count };
+}
 
 function LoaderStage({ signal }: { signal: LoaderSignal }) {
   const c = useColors();
   const reduce = usePrefersReducedMotion();
   const ctrl = useMemo(() => makeCtrl("walk"), []);
   const walker = useRef<THREE.Group>(null);
+  const shadow = useRef<THREE.Mesh>(null);
   const fill = useRef<THREE.Mesh>(null);
+  const doneAt = useRef(-1);
+  const dust = useDust();
   const LEN = 6;
 
-  useFrame(() => {
+  useEffect(() => {
+    ctrl.onStep = () => { if (walker.current && !reduce) dust.spawn(walker.current.position.x - 0.08, 0.03); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctrl, reduce]);
+
+  useFrame((state, dt) => {
     const p = signal.progress;
-    ctrl.mode = signal.done ? "wave" : reduce ? "idle" : "walk";
+    const t = state.clock.elapsedTime;
+    if (signal.done && doneAt.current < 0) doneAt.current = t;
+    // arrive → little hop → wave
+    ctrl.mode = signal.done ? (!reduce && t - doneAt.current < 0.5 ? "cheer" : "wave") : reduce ? "idle" : "walk";
     ctrl.speed = signal.speed;
-    if (walker.current) walker.current.position.x = -LEN / 2 + LEN * p;
+    const x = -LEN / 2 + LEN * p;
+    if (walker.current) {
+      walker.current.position.x = x;
+      const target = signal.done ? 0.25 : Math.PI / 2 - 0.45;
+      walker.current.rotation.y = THREE.MathUtils.damp(walker.current.rotation.y, target, 7, Math.min(dt, 1 / 30));
+    }
+    if (shadow.current) shadow.current.position.x = x;
     if (fill.current) {
       fill.current.scale.x = Math.max(p, 0.0001);
       fill.current.position.x = -LEN / 2 + (LEN * p) / 2;
-    }
-    // once he arrives, turn to face the visitor
-    if (walker.current) {
-      const target = signal.done ? 0.25 : Math.PI / 2 - 0.45;
-      walker.current.rotation.y = THREE.MathUtils.lerp(walker.current.rotation.y, target, 0.12);
     }
   });
 
@@ -91,6 +159,15 @@ function LoaderStage({ signal }: { signal: LoaderSignal }) {
         <boxGeometry args={[LEN, 0.1, 0.36]} />
         <meshStandardMaterial color={c.lilac} roughness={0.7} />
       </mesh>
+      <Shadow ref={shadow} r={0.32} position={[-LEN / 2, 0.012, 0]} />
+      <group ref={dust.group}>
+        {Array.from({ length: dust.count }, (_, i) => (
+          <mesh key={i} visible={false}>
+            <sphereGeometry args={[1, 10, 8]} />
+            <meshBasicMaterial color={c.line} transparent depthWrite={false} />
+          </mesh>
+        ))}
+      </group>
       <group ref={walker} position={[-LEN / 2, 0.005, 0]} rotation={[0, Math.PI / 2 - 0.45, 0]} scale={0.6}>
         <Boy ctrl={ctrl} colors={c} />
       </group>
@@ -107,24 +184,75 @@ export function LoaderCanvas({ signal, onReady }: { signal: LoaderSignal; onRead
   );
 }
 
-/* ── HERO: he stands at the end of your name ───────────── */
-function HeroStage({ animate }: { animate: boolean }) {
+/* ── HERO: he walks in from the right and stops at the end of your name ── */
+/** Where the boy stands, as a fraction of the canvas width (the slot after the name). */
+export const HERO_HOME = 0.093;
+
+/** Shift the frustum sideways (filmOffset) so x = 0 lands at HERO_HOME without turning the camera. */
+function FrameHome() {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const aspect = size.width / size.height;
+    const filmW = cam.filmGauge * Math.min(aspect, 1);
+    const nearW = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * aspect;
+    cam.filmOffset = (0.5 - HERO_HOME) * nearW * filmW;
+    cam.updateProjectionMatrix();
+  }, [camera, size]);
+  return null;
+}
+
+function HeroStage({ animate, look }: { animate: boolean; look: { x: number; y: number } }) {
   const c = useColors();
-  const ctrl = useMemo(() => ({ ...makeCtrl("idle"), follow: true }), []);
-  const waveUntil = useRef(0);
-  const clock = useRef(0);
+  const ctrl = useMemo(() => ({ ...makeCtrl(animate ? "walk" : "idle"), follow: true, look }), [animate, look]);
+  const body = useRef<THREE.Group>(null);
+  const shadow = useRef<THREE.Mesh>(null);
+  const { size, camera } = useThree();
+  const st = useRef({ t: 0, waveUntil: animate ? 0 : 1.6, arrived: !animate });
+
+  // the walk starts just past the right edge of the canvas
+  const startX = useMemo(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const visW = 2 * cam.position.z * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * (size.width / size.height);
+    return visW * (1 - HERO_HOME) + 0.6;
+  }, [size, camera]);
+  const WALK = 2.6;
+
+  useEffect(() => {
+    const wave = () => { st.current.waveUntil = st.current.t + 1.4; };
+    window.addEventListener("boy:wave", wave);
+    return () => window.removeEventListener("boy:wave", wave);
+  }, []);
+
   useFrame((_, dt) => {
-    clock.current += dt;
-    ctrl.mode = clock.current < waveUntil.current ? "wave" : "idle";
+    const s = st.current;
+    s.t += Math.min(dt, 1 / 30);
+    const g = body.current;
+    if (!g) return;
+    if (!s.arrived) {
+      const k = Math.min(s.t / WALK, 1);
+      const e = 1 - (1 - k) ** 3; // ease-out: he slows as he arrives
+      g.position.x = startX * (1 - e);
+      ctrl.mode = "walk";
+      ctrl.speed = Math.min(1, 3 * (1 - k) ** 2 + 0.15) * (k < 1 ? 1 : 0);
+      g.rotation.y = -Math.PI / 2 + 0.25;
+      if (k >= 1) { s.arrived = true; s.waveUntil = s.t + 1.6; }
+    } else {
+      g.position.x = 0;
+      g.rotation.y = THREE.MathUtils.damp(g.rotation.y, -0.3, 6, dt);
+      ctrl.mode = s.t < s.waveUntil ? "wave" : "idle";
+    }
+    ctrl.follow = s.arrived;
+    if (shadow.current) shadow.current.position.x = g.position.x;
   });
-  useEffect(() => { waveUntil.current = 1.6; }, []); // greets once when he appears
+
   return (
     <>
+      <FrameHome />
       <LookAt y={1.5} />
       <Lights />
-      <group position={[0, -0.12, 0]} rotation={[0, -0.3, 0]}
-        onPointerEnter={() => { waveUntil.current = clock.current + 1.4; }}
-        onClick={() => { waveUntil.current = clock.current + 1.4; }}>
+      <Shadow ref={shadow} r={0.55} position={[animate ? startX : 0, -0.1, 0]} />
+      <group ref={body} position={[animate ? startX : 0, -0.12, 0]} rotation={[0, animate ? -Math.PI / 2 : -0.3, 0]}>
         <Boy ctrl={ctrl} colors={c} animate={animate} />
       </group>
     </>
@@ -147,13 +275,27 @@ export function HeroCanvas() {
   const on = useOnScreen(wrap);
   const reduce = usePrefersReducedMotion();
   const [ready, setReady] = useState(false);
+  const look = useMemo(() => ({ x: 0, y: 0 }), []);
+
+  // he watches the cursor anywhere on the page, not only over his canvas
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      const r = wrap.current?.getBoundingClientRect();
+      if (!r) return;
+      const bx = r.left + r.width * HERO_HOME, by = r.top + r.height * 0.3;
+      look.x = (e.clientX - bx) / (innerWidth / 2);
+      look.y = -(e.clientY - by) / (innerHeight / 2);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, [look]);
+
   return (
-    <div ref={wrap} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: ready ? 1 : 0 }}>
+    <div ref={wrap} className="pointer-events-none absolute inset-0 transition-opacity duration-500" style={{ opacity: ready ? 1 : 0 }}>
       <Canvas dpr={[1, 1.75]} gl={glProps} camera={{ position: [0, 1.5, 6.4], fov: 30 }}
         frameloop={!on ? "never" : reduce ? "demand" : "always"}
-        style={{ touchAction: "pan-y" }}
         onCreated={() => requestAnimationFrame(() => setReady(true))}>
-        <HeroStage animate={!reduce} />
+        <HeroStage animate={!reduce} look={look} />
       </Canvas>
     </div>
   );

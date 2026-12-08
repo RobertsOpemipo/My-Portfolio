@@ -43,3 +43,27 @@ Built from primitives in `components/three/Boy.tsx`, so there is no model downlo
 - The only hover motion is the underline drawing in from the left.
 - One primary button per view (ink fill). Everything else is a text link.
 - Structure comes from a hairline above each project row. There are no cards.
+
+## Motion
+
+One ease for entrances, `cubic-bezier(0.19, 1, 0.22, 1)`. Only transform, opacity and filter are animated. Every effect is turned off under `prefers-reduced-motion`. The hidden starting states only apply once JavaScript is running (`.js`), so the page still reads without JS.
+
+| Effect | Where | Component |
+| --- | --- | --- |
+| Letters rise out of a mask | Hero name, section headings | `motion/Text.tsx` → `Rise` |
+| Words sharpen from a blur | Hero intro | `Blur` |
+| Letters roll to a copy on hover | Nav, buttons, project titles, email, footer links | `Roll` (parent gets `roll-host`) |
+| Rotating word | Hero lede ("building web apps / APIs / …") | `RotatingWord` |
+| Scroll-linked reading | About paragraphs | `ScrollWords` |
+| Velocity marquee | Stack band under the hero | `VelocityMarquee` |
+| Text scramble | "Copy email address" → "Copied to clipboard" | `useScramble` |
+| Cursor badge | "Visit" / "Code" / "Write" over rows and the email | `CursorBadge` |
+| Sliding filter pill, list re-flow | Project filters | motion `layoutId`, `AnimatePresence` |
+| Curtain footer with rising wordmark | Footer | `Footer.tsx` |
+| Inertial scroll | Whole page | `SmoothScroll` (Lenis) |
+
+### The boy
+- Rigged with knees and elbows. Every joint eases toward its target pose, so walk, idle, wave, cheer and lost blend into each other.
+- In the loader he kicks up dust at each step, hops when the bar fills, then waves.
+- In the hero he walks in from the right edge, stops at the end of the name and waves. Afterwards his head follows the cursor anywhere on the page.
+- Hovering or clicking the name makes him wave again.

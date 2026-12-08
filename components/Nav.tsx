@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { profile } from "@/lib/profile";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { ModeToggle } from "./ModeToggle";
+import { Roll } from "./motion/Text";
 
 const LINKS = [
   { id: "work", label: "Work" },
@@ -32,15 +33,17 @@ export function Nav() {
           {/* the hero already shows the name huge; the nav only shows it once you've scrolled past */}
           <a href="#top" className={`semi-wide hidden min-h-11 items-center font-semibold transition-opacity duration-300 sm:flex ${scrolled ? "opacity-100" : "pointer-events-none opacity-0"}`}
             tabIndex={scrolled ? 0 : -1}>
-            {profile.name}
+            <span className={`inline-block transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] ${scrolled ? "translate-y-0" : "translate-y-3"}`}>{profile.name}</span>
           </a>
           <div className="flex flex-1 items-center justify-between gap-2 sm:flex-none sm:justify-end">
             <ul className="flex items-center gap-1 sm:gap-2">
               {LINKS.map((l) => (
                 <li key={l.id}>
                   <a href={`#${l.id}`} aria-current={active === l.id ? "location" : undefined}
-                    className={`flex min-h-11 items-center px-2.5 text-sm font-medium transition-colors ${active === l.id ? "text-ink" : "text-graphite hover:text-ink"}`}>
-                    <span className={`link ${active === l.id ? "[background-size:100%_1px]" : ""}`}>{l.label}</span>
+                    className={`roll-host relative flex min-h-11 items-center px-2.5 text-sm font-medium transition-colors ${active === l.id ? "text-ink" : "text-graphite hover:text-ink"}`}>
+                    <Roll text={l.label} />
+                    {/* active dot grows in under the current section */}
+                    <span aria-hidden="true" className={`absolute bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-violet transition-transform duration-300 ${active === l.id ? "scale-100" : "scale-0"}`} />
                   </a>
                 </li>
               ))}

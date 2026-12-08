@@ -52,8 +52,8 @@ export function Nav() {
               scrolled ? "border-line bg-bg/75 shadow-e2 backdrop-blur-xl" : "border-transparent bg-transparent"
             }`}
           >
-            <a href="#top" className="flex min-h-11 items-center gap-2 font-display text-lg font-bold">
-              <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-accent text-sm text-accent-fg">OR</span>
+            <a href="#top" className="flex min-h-11 items-center gap-2 font-display text-lg font-bold soft:font-normal">
+              <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-accent text-sm text-accent-fg soft:hidden">OR</span>
               <span>{profile.name}</span>
             </a>
 
@@ -94,7 +94,7 @@ export function Nav() {
       <nav aria-label="Primary mobile"
         className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-bg/85 backdrop-blur-xl md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <ul className="mx-auto grid h-[var(--bottom-nav-h)] max-w-md grid-cols-5">
+        <ul className={`mx-auto grid h-[var(--bottom-nav-h)] max-w-md ${ALLOW_VISITOR_THEME_SWITCH ? "grid-cols-5" : "grid-cols-4"}`}>
           {LINKS.map(({ id, label, Icon }) => (
             <li key={id}>
               <a href={`#${id}`} aria-current={active === id ? "location" : undefined}
@@ -104,13 +104,13 @@ export function Nav() {
               </a>
             </li>
           ))}
-          <li>
-            {ALLOW_VISITOR_THEME_SWITCH && (
+          {ALLOW_VISITOR_THEME_SWITCH && <li>
+            {(
               <button onClick={openPicker} aria-haspopup="dialog" className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted">
                 <IconPalette size={22} /> Theme
               </button>
             )}
-          </li>
+          </li>}
         </ul>
       </nav>
 

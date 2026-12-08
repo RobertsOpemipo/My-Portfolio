@@ -3,7 +3,7 @@ import { THEMES, THEME_IDS } from "@/lib/themes";
 import { useTheme } from "./ThemeProvider";
 import { IconBall, IconCheck, IconCode, IconCross, IconMusic } from "./Icons";
 
-const glyph = { grace: IconCross, court: IconBall, studio: IconMusic, circuit: IconCode } as const;
+const glyph = { soft: IconCross, grace: IconCross, court: IconBall, studio: IconMusic, circuit: IconCode } as const;
 
 /** Radio-group of templates. Arrow keys move between options (WAI-ARIA radiogroup pattern). */
 export function TemplateCards({ compact = false, onPicked }: { compact?: boolean; onPicked?: () => void }) {

@@ -8,6 +8,7 @@
 
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
 /* Template variants: resolved by the pre-paint script, so SSR markup never shifts (CLS 0) */
+@custom-variant soft (&:where([data-theme="soft"] *));
 @custom-variant grace (&:where([data-theme="grace"] *));
 @custom-variant court (&:where([data-theme="court"] *));
 @custom-variant studio (&:where([data-theme="studio"] *));
@@ -66,6 +67,31 @@
   --bottom-nav-h: 4rem;
   color-scheme: light dark;
 }
+
+/* ── SOFT (default): minimal, warm, quiet ──────────────── */
+[data-theme="soft"] {
+  --theme-font-display: var(--font-fraunces), Georgia, serif;
+  --theme-font-body: var(--font-inter), system-ui, sans-serif;
+  --r-card: 1rem;
+  --r-control: 999px;
+}
+[data-theme="soft"][data-mode="light"] {
+  --bg: #f7f5f2; --bg-elev: #ffffff; --bg-sunken: #efece7;
+  --fg: #2b2926; --fg-muted: #6e6a64; --border: #e7e3dd;
+  --accent: #4f6354; --accent-fg: #ffffff; --accent-ink: #4a5d4e; --accent-2: #a9bba9;
+  --e1: 0 1px 2px rgb(43 41 38 / 0.04);
+  --e2: 0 1px 2px rgb(43 41 38 / 0.03), 0 10px 30px -12px rgb(43 41 38 / 0.10);
+  --e3: 0 2px 4px rgb(43 41 38 / 0.04), 0 20px 40px -16px rgb(43 41 38 / 0.14);
+}
+[data-theme="soft"][data-mode="dark"] {
+  --bg: #171615; --bg-elev: #1f1e1c; --bg-sunken: #131211;
+  --fg: #ece8e2; --fg-muted: #a39e96; --border: #2c2a27;
+  --accent: #a9bba9; --accent-fg: #171615; --accent-ink: #b4c4b3; --accent-2: #4f6354;
+}
+/* Soft typography: lighter, calmer headings */
+[data-theme="soft"] h1, [data-theme="soft"] h2 { font-weight: 400; letter-spacing: -0.015em; }
+[data-theme="soft"] h3 { font-family: var(--theme-font-body); font-weight: 500; letter-spacing: -0.01em; }
+[data-theme="soft"] { --section-y: clamp(4.5rem, 3.5rem + 5vw, 9rem); }
 
 /* ── GRACE ─────────────────────────────────────────────── */
 [data-theme="grace"] {

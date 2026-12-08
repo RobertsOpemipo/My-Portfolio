@@ -8,7 +8,7 @@
  */
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, Float, Lightformer, Sparkles } from "@react-three/drei";
+import { ContactShadows, Environment, Float, Lightformer, RoundedBox, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 import type { ThemeId } from "@/lib/themes";
 
@@ -30,6 +30,32 @@ function seeded(seed: number) {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
+}
+
+/* ── SOFT: one matte clay cross, slow and quiet ────────── */
+function SoftScene({ colors, animate }: SceneProps) {
+  const obj = useRef<THREE.Group>(null);
+  useFrame((state, dt) => {
+    if (!obj.current || !animate) return;
+    obj.current.rotation.y += dt * 0.18; // one turn ≈ 35s
+    const k = 1 - Math.exp(-2 * dt);
+    obj.current.rotation.x = THREE.MathUtils.lerp(obj.current.rotation.x, -state.pointer.y * 0.12, k);
+  });
+  const clay = <meshStandardMaterial color={colors.primary} roughness={0.92} metalness={0} />;
+  return (
+    <group position={[0, 0.15, 0]}>
+      <Float speed={animate ? 0.8 : 0} rotationIntensity={0.08} floatIntensity={0.35} floatingRange={[-0.06, 0.06]}>
+        <group ref={obj} rotation={[0, -0.5, 0]}>
+          <RoundedBox args={[0.42, 2.3, 0.42]} radius={0.16} smoothness={6} castShadow>{clay}</RoundedBox>
+          <RoundedBox args={[1.45, 0.42, 0.42]} radius={0.16} smoothness={6} position={[0, 0.42, 0]} castShadow>{clay}</RoundedBox>
+        </group>
+      </Float>
+      <ContactShadows position={[0, -1.55, 0]} opacity={0.22} scale={5} blur={3} far={2.5} color="#2b2926" frames={animate ? Infinity : 1} />
+      <hemisphereLight args={["#ffffff", colors.bg, 1.1]} />
+      <directionalLight position={[3, 4, 5]} intensity={1.4} />
+      <directionalLight position={[-4, 1, -2]} intensity={0.35} color={colors.glow} />
+    </group>
+  );
 }
 
 /* ── GRACE: glass cross in halo rings ──────────────────── */
@@ -306,6 +332,7 @@ function CircuitScene({ colors, animate }: SceneProps) {
 
 export function Scene({ theme, colors, animate }: { theme: ThemeId } & SceneProps) {
   switch (theme) {
+    case "soft": return <SoftScene colors={colors} animate={animate} />;
     case "grace": return <GraceScene colors={colors} animate={animate} />;
     case "court": return <CourtScene colors={colors} animate={animate} />;
     case "studio": return <StudioScene colors={colors} animate={animate} />;

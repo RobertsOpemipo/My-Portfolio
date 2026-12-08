@@ -56,6 +56,31 @@ function Card({ p, wide = false }: { p: Project; wide?: boolean }) {
   );
 }
 
+/** Soft template: a quiet index. More work, less noise. */
+function IndexRow({ p }: { p: Project }) {
+  const href = p.live ?? p.repo;
+  return (
+    <article className="group grid gap-x-8 gap-y-1 border-t border-line py-6 md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.4fr)_6.5rem] md:items-baseline">
+      <span className="font-mono text-xs tabular-nums text-muted">{p.year}</span>
+      <h3 className="text-[length:var(--text-step-1)]">
+        {href ? (
+          <a href={href} target="_blank" rel="noopener noreferrer" className="decoration-line underline-offset-[6px] transition-colors group-hover:text-accent-ink hover:underline">
+            {p.title}<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : p.title}
+      </h3>
+      <div>
+        <p className="text-muted">{p.summary}</p>
+        <p className="mt-2 text-sm text-muted/80">{p.stack.join(", ")}</p>
+      </div>
+      <div className="flex gap-5 pt-2 text-sm md:justify-end md:pt-0">
+        {p.live && <a href={p.live} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-accent-ink hover:underline md:min-h-0">Live<IconArrowUpRight size={14} /><span className="sr-only"> demo of {p.title}</span></a>}
+        {p.repo && <a href={p.repo} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-muted hover:text-fg hover:underline md:min-h-0">Code<span className="sr-only"> for {p.title}</span></a>}
+      </div>
+    </article>
+  );
+}
+
 /** Studio template: projects as a tracklist. */
 function Track({ p, i }: { p: Project; i: number }) {
   return (
@@ -74,6 +99,7 @@ function Track({ p, i }: { p: Project; i: number }) {
 
 export function Projects() {
   const { theme } = useTheme();
+  const soft = theme === "soft";
   const reduce = useReducedMotion();
   const [cat, setCat] = useState<Cat>("All");
   const [q, setQ] = useState("");
@@ -92,25 +118,27 @@ export function Projects() {
   return (
     <section id="work" aria-labelledby="work-title" className="section-y contain-section">
       <div className="container-x">
-        <SectionHeading id="work-title" kicker="Selected work" title="Things I've built"
-          intro="Production apps, client sites and experiments, pulled straight from my GitHub and Vercel. Filter by what you care about." />
+        <SectionHeading id="work-title" kicker="Work" title="Selected work"
+          intro="Apps, client sites and experiments from the last few years." />
 
         <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div role="group" aria-label="Filter by category" className="-mx-[var(--gutter)] flex gap-2 overflow-x-auto px-[var(--gutter)] pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
             {categories.map((c) => (
               <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
                 className={`min-h-11 shrink-0 rounded-control border px-4 text-sm font-medium transition-colors duration-200 ${
-                  cat === c ? "border-accent bg-accent text-accent-fg" : "border-line text-muted hover:border-accent hover:text-fg"}`}>
+                  soft
+                    ? cat === c ? "border-line bg-elev text-fg shadow-e1" : "border-transparent text-muted hover:text-fg"
+                    : cat === c ? "border-accent bg-accent text-accent-fg" : "border-line text-muted hover:border-accent hover:text-fg"}`}>
                 {c}
               </button>
             ))}
           </div>
-          <label className="relative block lg:w-72">
+          {!soft && <label className="relative block lg:w-72">
             <span className="sr-only">Search projects</span>
             <input type="search" inputMode="search" enterKeyHint="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)}
               placeholder="Search by name or tech…"
               className="h-12 w-full rounded-control border border-line bg-elev px-4 text-base placeholder:text-muted/70 focus:border-accent focus:outline-none" />
-          </label>
+          </label>}
         </div>
 
         <p aria-live="polite" className="sr-only">{list.length} project{list.length === 1 ? "" : "s"} shown</p>
@@ -124,6 +152,10 @@ export function Projects() {
             </div>
             <button onClick={reset} className="min-h-11 rounded-control bg-accent px-5 font-semibold text-accent-fg">Show all projects</button>
           </div>
+        ) : soft ? (
+          <ul className="border-b border-line">
+            {list.map((p) => <li key={p.slug}><IndexRow p={p} /></li>)}
+          </ul>
         ) : theme === "studio" ? (
           <ol className="flex flex-col gap-1">
             {list.map((p, i) => <li key={p.slug}><Track p={p} i={i} /></li>)}

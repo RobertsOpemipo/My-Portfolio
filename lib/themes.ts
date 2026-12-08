@@ -3,7 +3,7 @@
  * UI colours live in app/globals.css as CSS custom properties (per theme × mode);
  * the values here are only what JavaScript needs (3D materials, meta theme-color, picker copy).
  */
-export type ThemeId = "grace" | "court" | "studio" | "circuit";
+export type ThemeId = "soft" | "grace" | "court" | "studio" | "circuit";
 export type Mode = "light" | "dark";
 
 export interface ThemeMeta {
@@ -19,6 +19,19 @@ export interface ThemeMeta {
 }
 
 export const THEMES: Record<ThemeId, ThemeMeta> = {
+  soft: {
+    id: "soft",
+    name: "Soft",
+    tagline: "Minimal and quiet: warm paper, soft ink, one sage accent.",
+    inspiration: "Calm",
+    nativeMode: "light",
+    scene: "A small matte clay cross, slowly turning",
+    three: {
+      light: { primary: "#E8E2D8", secondary: "#4F6354", glow: "#A9BBA9", bg: "#F7F5F2" },
+      dark: { primary: "#D6CFC4", secondary: "#A9BBA9", glow: "#A9BBA9", bg: "#171615" },
+    },
+    swatch: ["#F7F5F2", "#2B2926", "#4F6354", "#E8E2D8"],
+  },
   grace: {
     id: "grace",
     name: "Grace",
@@ -76,10 +89,10 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
 export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
 
 /** Change this one line to choose the template visitors land on. */
-export const DEFAULT_THEME: ThemeId = "grace";
+export const DEFAULT_THEME: ThemeId = "soft";
 
 /** Set to false to lock the site to DEFAULT_THEME and hide the template picker. */
-export const ALLOW_VISITOR_THEME_SWITCH = true;
+export const ALLOW_VISITOR_THEME_SWITCH = false;
 
 export const STORAGE_KEYS = { theme: "op-theme", mode: "op-mode" } as const;
 

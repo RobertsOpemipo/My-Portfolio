@@ -41,7 +41,7 @@ export default function HeroCanvas() {
         frameloop={!inView ? "never" : reduce ? "demand" : "always"}
         camera={{ position: [0, 0, 6.2], fov: 40 }}
         gl={{ antialias: true, alpha: true, powerPreference: "default" }}
-        shadows={theme === "court"}
+        shadows={theme === "court" || theme === "soft"}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener("webglcontextlost", () => setLost(true), { once: true });
           requestAnimationFrame(() => setReady(true));

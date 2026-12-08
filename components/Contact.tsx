@@ -59,7 +59,7 @@ export function Contact() {
     <section id="contact" aria-labelledby="contact-title" className="section-y cv-auto">
       <div className="container-x grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <SectionHeading id="contact-title" kicker="Contact" title="Let's build something good"
+          <SectionHeading id="contact-title" kicker="Contact" title="Let's work together"
             intro="Freelance, full-time or a church or community project: tell me what you're working on and I'll reply within two working days." />
           <ul className="flex flex-col gap-2">
             {profile.socials.map((s) => (
@@ -81,7 +81,7 @@ export function Contact() {
               <button onClick={() => setStatus("idle")} className="min-h-11 rounded-control border border-line px-5 font-semibold">Write another message</button>
             </div>
           ) : (
-            <form noValidate onSubmit={onSubmit} className="grid gap-5 rounded-card border border-line bg-elev p-5 shadow-e2 sm:grid-cols-2 md:p-8">
+            <form noValidate onSubmit={onSubmit} className="grid gap-5 rounded-card border border-line bg-elev p-5 shadow-e2 sm:grid-cols-2 md:p-8 soft:shadow-none">
               {F({ f: "name", label: "Your name", children: (
                 <input {...aria("name")} className={`${input} ${ring("name")} h-12`} autoComplete="name" value={v.name}
                   onChange={(e) => setV({ ...v, name: e.target.value })} />) })}

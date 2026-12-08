@@ -112,7 +112,8 @@ function useDust(count = 10) {
   return { group, spawn, count };
 }
 
-function LoaderStage({ signal }: { signal: LoaderSignal }) {
+function LoaderStage({ signal, onReady }: { signal: LoaderSignal; onReady: () => void }) {
+  const frames = useRef(0);
   const c = useColors();
   const reduce = usePrefersReducedMotion();
   const ctrl = useMemo(() => makeCtrl("walk"), []);
@@ -129,6 +130,8 @@ function LoaderStage({ signal }: { signal: LoaderSignal }) {
   }, [ctrl, reduce]);
 
   useFrame((state, dt) => {
+    // report ready only after a few real frames: shaders compiled, boy visibly standing at the start
+    if (++frames.current === 3) onReady();
     const p = signal.progress;
     const t = state.clock.elapsedTime;
     if (signal.done && doneAt.current < 0) doneAt.current = t;
@@ -178,8 +181,8 @@ function LoaderStage({ signal }: { signal: LoaderSignal }) {
 export function LoaderCanvas({ signal, onReady }: { signal: LoaderSignal; onReady: () => void }) {
   return (
     <Canvas dpr={[1, 1.75]} gl={glProps} camera={{ position: [0, 1.25, 5.6], fov: 30 }}
-      onCreated={() => requestAnimationFrame(onReady)}>
-      <LoaderStage signal={signal} />
+>
+      <LoaderStage signal={signal} onReady={onReady} />
     </Canvas>
   );
 }

@@ -3,21 +3,27 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { LoaderSignal } from "./three/Scenes";
 
-const LoaderCanvas = dynamic(() => import("./three/Scenes").then((m) => m.LoaderCanvas), { ssr: false });
+const loadScenes = () => import("./three/Scenes");
+// start fetching the 3D chunk the moment this module runs, not when React gets round to rendering it
+if (typeof window !== "undefined" && document.documentElement.dataset.intro !== "seen") loadScenes();
+const LoaderCanvas = dynamic(() => loadScenes().then((m) => m.LoaderCanvas), { ssr: false });
 
 const KEY = "op-intro";
 const MIN_MS = 1700;   // long enough to see him walk the bar
-const MAX_MS = 6000;   // never hold anyone hostage on a slow network
+const MAX_MS = 6000;   // never hold anyone hostage on a slow network (counted from when the walk starts)
+const WAIT_3D_MS = 5000; // how long the bar waits at 0% for the boy before falling back to the flat bar
 const RATE = 0.7;      // max progress per second: keeps his stride readable
 
 /**
  * First-visit intro. Progress follows real signals, eased so the boy walks rather than teleports:
- * start → 35%, fonts ready → 65%, window load → 85%, 3D ready + min time → 100%.
+ * The bar holds at 0% until the boy is on screen, so he is there from the first step.
+ * Then: start → 35%, fonts ready → 65%, window load → 85%, min time → 100%.
  * Shown once per browser session; skipped entirely without JS (the pre-paint script marks it seen).
  */
 export function Loader() {
   const [phase, setPhase] = useState<"run" | "exit" | "gone">("run");
   const [canvasReady, setCanvasReady] = useState(false);
+  const [flat, setFlat] = useState(false);
   const signal = useRef<LoaderSignal>({ progress: 0, speed: 0, done: false }).current;
   const pctRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -30,9 +36,12 @@ export function Loader() {
     const html = document.documentElement;
     html.classList.add("intro-lock");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = performance.now();
+    const mounted = performance.now();
     const min = reduce ? 500 : MIN_MS;
-    let raf = 0, last = start, finished = false, lastAnnounced = -1;
+    const probe = document.createElement("canvas");
+    const hasGL = !!(probe.getContext("webgl2") || probe.getContext("webgl"));
+    let raf = 0, last = mounted, finished = false, lastAnnounced = -1;
+    let start = -1; // when the walk begins
 
     document.fonts?.ready.then(() => { target.current = Math.max(target.current, 0.65); });
     const onLoad = () => { target.current = Math.max(target.current, 0.85); };
@@ -57,8 +66,13 @@ export function Loader() {
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
+      if (start < 0) {
+        // stall: wait for the boy (or give up on 3D after WAIT_3D_MS)
+        if (ready3d.current || !hasGL || now - mounted > WAIT_3D_MS) start = now;
+        else { raf = requestAnimationFrame(tick); return; }
+      }
       const elapsed = now - start;
-      if ((elapsed > min && target.current >= 0.85 && (ready3d.current || elapsed > 3500)) || elapsed > MAX_MS) target.current = 1;
+      if ((elapsed > min && target.current >= 0.85) || elapsed > MAX_MS) target.current = 1;
       const rate = reduce ? 4 : RATE;
       const before = signal.progress;
       signal.progress = Math.min(target.current, signal.progress + rate * dt);
@@ -71,7 +85,8 @@ export function Loader() {
       else raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); html.classList.remove("intro-lock"); };
+    const giveUp = setTimeout(() => { if (!ready3d.current) setFlat(true); }, hasGL ? WAIT_3D_MS : 0);
+    return () => { clearTimeout(giveUp); cancelAnimationFrame(raf); html.classList.remove("intro-lock"); };
   }, [signal]);
 
   if (phase === "gone") return null;
@@ -87,10 +102,12 @@ export function Loader() {
       }}
     >
       <div className="relative aspect-[3/1] w-[min(46rem,100%)]">
-        <LoaderCanvas signal={signal} onReady={() => { ready3d.current = true; setCanvasReady(true); }} />
-        {/* flat bar until WebGL is up (and the permanent fallback without it) */}
+        <div className="absolute inset-0 transition-opacity duration-500" style={{ opacity: canvasReady ? 1 : 0 }}>
+          <LoaderCanvas signal={signal} onReady={() => { ready3d.current = true; setCanvasReady(true); }} />
+        </div>
+        {/* flat bar: only when there's no WebGL, or the 3D took too long */}
         <div aria-hidden="true" className="absolute inset-x-[8%] top-[62%] h-1 overflow-hidden rounded-full bg-line transition-opacity duration-300"
-          style={{ opacity: canvasReady ? 0 : 1 }}>
+          style={{ opacity: flat && !canvasReady ? 1 : 0 }}>
           <div ref={barRef} className="h-full origin-left bg-lilac" style={{ transform: "scaleX(0)" }} />
         </div>
       </div>

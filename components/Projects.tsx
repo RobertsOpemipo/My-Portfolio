@@ -1,10 +1,7 @@
 "use client";
-import { useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { categories, projects, type Project } from "@/lib/projects";
-import { Rise, Roll } from "./motion/Text";
+import { projects, type Project } from "@/lib/projects";
+import { Rise, Roll, Up } from "./motion/Text";
 
-type Cat = (typeof categories)[number];
 
 const listJoin = (xs: readonly string[]) =>
   xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
@@ -25,7 +22,7 @@ function Row({ p, index }: { p: Project; index: number }) {
             </a>
           ) : p.title}
         </h3>
-        <p className="mt-1 text-sm text-graphite">{p.year}</p>
+        <p className="mt-1 text-sm text-graphite">{p.focus} · {p.year}</p>
       </header>
       <div className="md:col-span-6">
         <p className="max-w-[58ch]">{p.summary}</p>
@@ -48,43 +45,18 @@ function Row({ p, index }: { p: Project; index: number }) {
 }
 
 export function Projects() {
-  const [cat, setCat] = useState<Cat>("All");
-  const reduce = useReducedMotion();
-  const counts = useMemo(
-    () => Object.fromEntries(categories.map((c) => [c, c === "All" ? projects.length : projects.filter((p) => p.categories.includes(c)).length])),
-    [],
-  );
-  const list = cat === "All" ? projects : projects.filter((p) => p.categories.includes(cat));
-
   return (
     <section id="work" aria-labelledby="work-title" className="shell pb-[var(--section-y)]">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <Rise as="h2" id="work-title" text="Selected work" className="wide text-[length:var(--text-3xl)] font-semibold leading-none tracking-[-0.03em]" />
-        <div role="group" aria-label="Filter projects" className="isolate -mx-[var(--gutter)] flex gap-1 overflow-x-auto px-[var(--gutter)] [scrollbar-width:none] md:mx-0 md:px-0">
-          {categories.map((c) => (
-            <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
-              className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors duration-200 ${
-                cat === c ? "border-transparent text-fog" : "border-transparent text-graphite hover:border-control hover:text-ink"}`}>
-              {/* the ink pill slides between filters */}
-              {cat === c && <motion.span layoutId="filter-pill" aria-hidden="true" className="absolute inset-0 -z-10 rounded-full bg-ink" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-              {c}<span className={`tabular-nums ${cat === c ? "text-fog/70" : "text-graphite/80"}`}>{counts[c]}</span>
-            </button>
-          ))}
-        </div>
+        <Up as="p" delay={200} className="max-w-[40ch] text-graphite">Six live projects, each picked for a different kind of problem.</Up>
       </div>
-      <p aria-live="polite" className="sr-only">{list.length} projects shown</p>
       <ul className="isolate mt-10 border-b border-line">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {list.map((p, i) => (
-            <motion.li key={p.slug} layout={!reduce} className="border-t border-line"
-              initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={reduce ? undefined : { opacity: 0, y: -12, filter: "blur(6px)", transition: { duration: 0.2 } }}
-              transition={{ type: "spring", stiffness: 260, damping: 32, delay: reduce ? 0 : Math.min(i, 8) * 0.035 }}>
-              <Row p={p} index={i} />
-            </motion.li>
-          ))}
-        </AnimatePresence>
+        {projects.map((p, i) => (
+          <Up as="li" key={p.slug} delay={Math.min(i, 3) * 60} className="border-t border-line">
+            <Row p={p} index={i} />
+          </Up>
+        ))}
       </ul>
     </section>
   );

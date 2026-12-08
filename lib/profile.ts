@@ -9,7 +9,7 @@ export const profile = {
   github: "https://github.com/RobertsOpemipo",
   lede: "Full-stack engineer in Nigeria, building web and mobile products end to end.",
   intro:
-    "I work across Go and Postgres back ends, Next.js and Angular front ends, and React Native apps. Recent work includes a newsroom clearance platform, a point-of-sale system for small retailers and an offline-first receipt scanner for Lagos shoppers.",
+    "I work across Go and Postgres back ends, Next.js and Angular front ends, and React Native apps. Recent work includes a newsroom clearance platform, a profit tracker for small retailers and a gamified training platform with a Go back end.",
   availability: "Open to freelance projects and full-time roles.",
   approach: [
     "I care most about the parts people don't notice until they break: permissions enforced on the server, forms that explain their errors, apps that keep working when the network drops.",

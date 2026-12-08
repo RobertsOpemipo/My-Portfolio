@@ -57,7 +57,7 @@ export function Hero() {
         <p className="semi-wide text-[1.375rem] font-medium leading-[1.25] md:col-span-5 md:text-[length:var(--text-xl)]">
           <Up as="span" trigger="intro" delay={550} className="block">
             Full-stack engineer in {profile.location}, building{" "}
-            <RotatingWord words={["web apps", "mobile apps", "APIs", "3D interfaces", "AI tools"]} className="text-violet" />{" "}
+            <RotatingWord words={["web apps", "back ends", "3D interfaces", "mobile apps"]} className="text-violet" />{" "}
             end to end.
           </Up>
         </p>

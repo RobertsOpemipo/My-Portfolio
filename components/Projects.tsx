@@ -49,7 +49,7 @@ export function Projects() {
     <section id="work" aria-labelledby="work-title" className="shell pb-[var(--section-y)]">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <Rise as="h2" id="work-title" text="Selected work" className="wide text-[length:var(--text-3xl)] font-semibold leading-none tracking-[-0.03em]" />
-        <Up as="p" delay={200} className="max-w-[40ch] text-graphite">Six live projects, each picked for a different kind of problem.</Up>
+        <Up as="p" delay={200} className="max-w-[40ch] text-graphite">{projects.length} projects, each picked for a different kind of problem.</Up>
       </div>
       <ul className="isolate mt-10 border-b border-line">
         {projects.map((p, i) => (

@@ -1,5 +1,7 @@
 "use client";
-import { projects, type Project } from "@/lib/projects";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { groups, projects, type Group, type Project } from "@/lib/projects";
 import { Rise, Roll, Up } from "./motion/Text";
 import { ProjectPreview } from "./motion/ProjectPreview";
 
@@ -54,20 +56,78 @@ function Row({ p, index }: { p: Project; index: number }) {
   );
 }
 
+const EASE = [0.19, 1, 0.22, 1] as const;
+
 export function Projects() {
+  const [active, setActive] = useState<Group>(groups[0].id);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const reduce = useReducedMotion();
+  const group = groups.find((g) => g.id === active)!;
+  const shown = projects.filter((p) => p.group === active);
+
+  // arrow keys move between tabs, as the ARIA tabs pattern expects
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    const n = groups.length;
+    const next = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n
+      : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setActive(groups[next].id);
+    tabs.current[next]?.focus();
+  };
+
   return (
     <section id="work" aria-labelledby="work-title" className="shell pb-[var(--section-y)]">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <Rise as="h2" id="work-title" text="Selected work" className="wide text-[length:var(--text-3xl)] font-semibold leading-none tracking-[-0.03em]" />
         <Up as="p" delay={200} className="max-w-[40ch] text-graphite">{projects.length} projects, each picked for a different kind of problem.</Up>
       </div>
-      <ul className="isolate mt-10 border-b border-line">
-        {projects.map((p, i) => (
-          <Up as="li" key={p.slug} delay={Math.min(i, 3) * 60} className="border-t border-line">
-            <Row p={p} index={i} />
-          </Up>
-        ))}
-      </ul>
+
+      <Up delay={260} className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div role="tablist" aria-label="Project groups"
+          className="-mx-[var(--gutter)] flex gap-1 overflow-x-auto px-[var(--gutter)] [scrollbar-width:none] md:mx-0 md:px-0">
+          {groups.map((g, i) => {
+            const on = g.id === active;
+            const count = projects.filter((p) => p.group === g.id).length;
+            return (
+              <button key={g.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab"
+                id={`tab-${g.id}`} aria-selected={on} aria-controls="work-panel" tabIndex={on ? 0 : -1}
+                onClick={() => setActive(g.id)} onKeyDown={(e) => onKey(e, i)}
+                className={`relative isolate inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors duration-300 ${on ? "text-paper" : "text-graphite hover:text-ink"}`}>
+                {on && (
+                  <motion.span layoutId="work-pill" aria-hidden="true" className="absolute inset-0 -z-10 rounded-full bg-ink"
+                    transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }} />
+                )}
+                {g.label}
+                <span className={`tabular-nums text-xs ${on ? "text-paper/70" : "text-graphite/70"}`}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p key={group.id} className="text-sm text-graphite md:text-right"
+            initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: EASE }}>
+            {group.blurb}
+          </motion.p>
+        </AnimatePresence>
+      </Up>
+
+      <div id="work-panel" role="tabpanel" aria-labelledby={`tab-${active}`} className="mt-6">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.ul key={active} className="isolate border-b border-line"
+            initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18 }}>
+            {shown.map((p, i) => (
+              <motion.li key={p.slug} className="border-t border-line"
+                initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: EASE, delay: i * 0.06 }}>
+                <Row p={p} index={i} />
+              </motion.li>
+            ))}
+          </motion.ul>
+        </AnimatePresence>
+      </div>
       <ProjectPreview />
     </section>
   );

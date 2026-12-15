@@ -1,5 +1,6 @@
 "use client";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, useVelocity } from "motion/react";
+import { projects } from "@/lib/projects";
 import { useEffect, useState } from "react";
 
 type Preview = { src: string; label: string };
@@ -21,7 +22,8 @@ export function ProjectPreview() {
     if (!mq.matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setEnabled(true);
     // warm the cache so the first hover isn't blank
-    document.querySelectorAll<HTMLElement>("[data-preview]").forEach((el) => { new Image().src = el.dataset.preview!; });
+    // (every group, not only the tab on screen)
+    projects.forEach((p) => { if (p.image) new Image().src = p.image; });
     let last: string | null = null;
     const move = (e: PointerEvent) => {
       // sit beside the cursor (not on top of the text being read), kept inside the viewport

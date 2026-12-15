@@ -1,5 +1,14 @@
 export type Category = "Full-stack" | "Web" | "Mobile" | "AI" | "3D" | "Systems";
 
+/** How the work section is split, so only a few rows show at a time. */
+export const groups = [
+  { id: "products", label: "Products", blurb: "Full-stack apps with real roles, data and reporting." },
+  { id: "backend", label: "Back end", blurb: "Services where correctness matters more than pixels." },
+  { id: "mobile", label: "Mobile & AI", blurb: "Offline-first phone apps with on-device and vision AI." },
+  { id: "web", label: "Web & 3D", blurb: "Marketing sites, client work and interactive 3D." },
+] as const;
+export type Group = (typeof groups)[number]["id"];
+
 export interface Project {
   slug: string;
   title: string;
@@ -10,6 +19,7 @@ export interface Project {
   highlights: string[];
   stack: string[];
   categories: Category[];
+  group: Group;
   year: number;
   live?: string;
   /** Screenshot in /public/work, shown on hover (desktop) or inline (touch). */
@@ -31,6 +41,7 @@ export const projects: Project[] = [
     highlights: ["Role-based access enforced on the server", "One-click demo logins", "CI on every push"],
     stack: ["Next.js", "Supabase", "Motion", "Tailwind"],
     categories: ["Full-stack", "Web"],
+    group: "products",
     year: 2026,
     live: "https://news-central-task-website.vercel.app",
     repo: gh("News-Central-Task-Website"),
@@ -46,6 +57,7 @@ export const projects: Project[] = [
     highlights: ["Profit after cost of goods, not only revenue", "Debt ledger for credit customers", "Recharts analytics"],
     stack: ["Next.js", "Prisma", "Recharts", "Tailwind"],
     categories: ["Full-stack", "Web"],
+    group: "products",
     year: 2026,
     live: "https://sme-tracker-beige.vercel.app",
     repo: gh("sme-tracker"),
@@ -60,9 +72,23 @@ export const projects: Project[] = [
     highlights: ["SSO and SCIM provisioning", "51 PostgreSQL migrations", "Audit log on every admin action", "CI on every push"],
     stack: ["Go", "PostgreSQL", "Next.js", "Docker"],
     categories: ["Full-stack", "Systems"],
+    group: "backend",
     year: 2026,
     repo: gh("vaultside"),
     featured: true,
+  },
+  {
+    slug: "payments-api",
+    focus: "Payments reliability",
+    title: "Payments API",
+    summary:
+      "Payments service built around the three things that keep money correct: idempotency keys so retries never double-charge, HMAC-signed webhooks that reject forged, replayed or out-of-order events, and reconciliation against the provider's settlement report.",
+    highlights: ["Byte-for-byte idempotent replays", "Constant-time signature checks with secret rotation", "21 tests"],
+    stack: ["C#", "ASP.NET Core", ".NET 8"],
+    categories: ["Systems"],
+    group: "backend",
+    year: 2026,
+    repo: gh("aspnetcore-payments-api"),
   },
   {
     slug: "levelfolio",
@@ -74,6 +100,7 @@ export const projects: Project[] = [
     highlights: ["Postgres row-level security", "Go services", "Design system: Quiet Paper, Loud Moments"],
     stack: ["Next.js 16", "React 19", "Go", "PostgreSQL"],
     categories: ["Full-stack"],
+    group: "products",
     year: 2026,
     live: "https://levelfolio.vercel.app",
     repo: gh("levelfolio"),
@@ -88,6 +115,7 @@ export const projects: Project[] = [
     highlights: ["On-device TensorFlow Lite plate scan", "Local-first SQLite storage", "Strict TypeScript with Vitest tests"],
     stack: ["Expo", "React Native", "TypeScript", "SQLite", "TFLite"],
     categories: ["Mobile", "AI"],
+    group: "mobile",
     year: 2026,
     repo: gh("kcal-coach"),
   },
@@ -100,6 +128,7 @@ export const projects: Project[] = [
     highlights: ["Retries with exponential backoff and model fallback", "Lagos brand normaliser", "Turborepo monorepo"],
     stack: ["Expo", "Node.js", "Supabase", "TypeScript"],
     categories: ["Mobile", "AI"],
+    group: "mobile",
     year: 2026,
     repo: gh("lagos-price-intel"),
   },
@@ -113,10 +142,26 @@ export const projects: Project[] = [
     highlights: ["Patch list confirmed by the sound team", "Interactive 3D hardware", "Built for Sunday-morning use on phones"],
     stack: ["Next.js", "React Three Fiber", "Three.js", "Motion"],
     categories: ["3D", "Web"],
+    group: "web",
     year: 2026,
     live: "https://cc-sound-setup.vercel.app",
     repo: gh("cc-sound-setup"),
     featured: true,
+  },
+  {
+    slug: "life-energy",
+    image: "/work/life-energy.webp",
+    focus: "Marketing site, 3D scene",
+    title: "Life Energy",
+    summary:
+      "Concept site for a solar installer: a Three.js sunrise over a field of panels, scroll-driven motion and a light/dark switch.",
+    highlights: ["Three.js hero", "Motion choreography"],
+    stack: ["Next.js", "Three.js", "Motion"],
+    categories: ["Web", "3D"],
+    group: "web",
+    year: 2026,
+    live: "https://life-energy-rho.vercel.app",
+    repo: gh("life-energy"),
   },
   {
     slug: "afthonia",
@@ -127,6 +172,7 @@ export const projects: Project[] = [
     highlights: ["Live client site", "Services, audit, sample-sale and events pages"],
     stack: ["WordPress"],
     categories: ["Web"],
+    group: "web",
     year: 2026,
     live: "https://afthoniatextiles.ng",
   },
@@ -138,6 +184,7 @@ export const projects: Project[] = [
     highlights: ["Angular 17 to 20", "Chart.js dashboards (Sunhive)"],
     stack: ["Angular", "TypeScript", "SCSS"],
     categories: ["Web"],
+    group: "web",
     year: 2025,
     live: "https://barnly-iota.vercel.app",
     repo: gh("Barnly"),

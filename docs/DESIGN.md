@@ -67,3 +67,8 @@ One ease for entrances, `cubic-bezier(0.19, 1, 0.22, 1)`. Only transform, opacit
 - In the loader he kicks up dust at each step, hops when the bar fills, then waves.
 - In the hero he walks in from the right edge, stops at the end of the name and waves. Afterwards his head follows the cursor anywhere on the page.
 - Hovering or clicking the name makes him wave again.
+
+### Project previews
+- Screenshots live in `public/work/<slug>.webp` (1200×611).
+- On desktop, a card follows the cursor over a project row, leans with its speed, and crossfades between rows (`ProjectPreview`).
+- On touch screens the same image sits inside the row.

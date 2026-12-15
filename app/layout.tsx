@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: { default: `${profile.name}, ${profile.role.toLowerCase()}`, template: `%s | ${profile.name}` },
   description: profile.lede,
   openGraph: { title: profile.name, description: profile.lede, type: "website" },
+  twitter: { card: "summary_large_image", title: profile.name, description: profile.lede },
   manifest: "/manifest.webmanifest",
 };
 

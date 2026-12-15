@@ -12,7 +12,7 @@
  */
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import * as THREE from "three";
 
 export type BoyMode = "walk" | "idle" | "wave" | "cheer" | "lost";

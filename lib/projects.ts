@@ -12,6 +12,8 @@ export interface Project {
   categories: Category[];
   year: number;
   live?: string;
+  /** Screenshot in /public/work, shown on hover (desktop) or inline (touch). */
+  image?: string;
   repo?: string;
   featured?: boolean;
 }
@@ -21,6 +23,7 @@ const gh = (r: string) => `https://github.com/RobertsOpemipo/${r}`;
 export const projects: Project[] = [
   {
     slug: "taskdeck",
+    image: "/work/taskdeck.webp",
     focus: "Workflows and permissions",
     title: "TaskDeck",
     summary:
@@ -35,6 +38,7 @@ export const projects: Project[] = [
   },
   {
     slug: "apex-retail",
+    image: "/work/apex-retail.webp",
     focus: "Business data and reporting",
     title: "Apex Retail",
     summary:
@@ -62,6 +66,7 @@ export const projects: Project[] = [
   },
   {
     slug: "levelfolio",
+    image: "/work/levelfolio.webp",
     focus: "Go back end, multi-role product",
     title: "Levelfolio",
     summary:
@@ -100,6 +105,7 @@ export const projects: Project[] = [
   },
   {
     slug: "cc-sound",
+    image: "/work/cc-sound.webp",
     focus: "3D on the phone",
     title: "Stage Sound Setup",
     summary:

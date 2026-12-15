@@ -1,6 +1,7 @@
 "use client";
 import { projects, type Project } from "@/lib/projects";
 import { Rise, Roll, Up } from "./motion/Text";
+import { ProjectPreview } from "./motion/ProjectPreview";
 
 
 const listJoin = (xs: readonly string[]) =>
@@ -9,7 +10,10 @@ const listJoin = (xs: readonly string[]) =>
 function Row({ p, index }: { p: Project; index: number }) {
   const primary = p.live ?? p.repo;
   return (
-    <article data-cursor={p.live ? "Visit" : p.repo ? "Code" : undefined}
+    <article
+      {...(p.image
+        ? { "data-preview": p.image, "data-label": p.live ? "Visit site" : "View code" }
+        : { "data-cursor": p.live ? "Visit" : p.repo ? "Code" : undefined })}
       className="group relative grid gap-x-8 gap-y-3 py-8 md:grid-cols-12 md:py-10">
       {/* hover wash that sweeps in from the left */}
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -inset-x-[var(--gutter)] -z-10 origin-left scale-x-0 bg-paper transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-x-100 md:-inset-x-4" />
@@ -27,6 +31,12 @@ function Row({ p, index }: { p: Project; index: number }) {
       <div className="md:col-span-6">
         <p className="max-w-[58ch]">{p.summary}</p>
         <p className="mt-3 text-sm text-graphite">Built with {listJoin(p.stack)}.</p>
+        {/* touch screens can't hover, so they see the screenshot in the row */}
+        {p.image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={p.image} alt={`${p.title} screenshot`} width={1200} height={611} loading="lazy" decoding="async"
+            className="mt-5 aspect-[1200/611] w-full rounded-xl border border-line object-cover pointer-fine:hidden" />
+        )}
       </div>
       <div className="flex gap-6 text-sm font-medium relative z-10 md:col-span-2 md:flex-col md:items-end md:gap-2 md:pt-8">
         {p.live && (
@@ -58,6 +68,7 @@ export function Projects() {
           </Up>
         ))}
       </ul>
+      <ProjectPreview />
     </section>
   );
 }

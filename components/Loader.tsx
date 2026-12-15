@@ -18,7 +18,7 @@ const RATE = 0.7;      // max progress per second: keeps his stride readable
  * First-visit intro. Progress follows real signals, eased so the boy walks rather than teleports:
  * The bar holds at 0% until the boy is on screen, so he is there from the first step.
  * Then: start → 35%, fonts ready → 65%, window load → 85%, min time → 100%.
- * Shown once per browser session; skipped entirely without JS (the pre-paint script marks it seen).
+ * Shown on the first visit only (localStorage); skipped entirely without JS (the pre-paint script marks it seen).
  */
 export function Loader() {
   const [phase, setPhase] = useState<"run" | "exit" | "gone">("run");
@@ -54,7 +54,7 @@ export function Loader() {
       signal.speed = 0;
       setTimeout(() => {
         setPhase("exit");
-        try { sessionStorage.setItem(KEY, "1"); } catch {}
+        try { localStorage.setItem(KEY, "1"); } catch {}
         setTimeout(() => {
           html.classList.remove("intro-lock");
           html.dataset.intro = "seen";

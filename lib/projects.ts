@@ -83,7 +83,7 @@ export const projects: Project[] = [
     title: "Payments API",
     summary:
       "Payments service built around the three things that keep money correct: idempotency keys so retries never double-charge, HMAC-signed webhooks that reject forged, replayed or out-of-order events, and reconciliation against the provider's settlement report.",
-    highlights: ["Byte-for-byte idempotent replays", "Constant-time signature checks with secret rotation", "21 tests"],
+    highlights: ["Byte-for-byte idempotent replays", "Constant-time signature checks with secret rotation", "29 tests in CI"],
     stack: ["C#", "ASP.NET Core", ".NET 8"],
     categories: ["Systems"],
     group: "backend",

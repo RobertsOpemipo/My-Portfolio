@@ -72,7 +72,7 @@ One ease for entrances, `cubic-bezier(0.19, 1, 0.22, 1)`. Only transform, opacit
 
 Work is split into four tabs (Products, Back end, Mobile & AI, Web & 3D) so no more than four rows show at once. Each project has a `group` in `lib/projects.ts`; the tab labels come from `groups` there. The active tab gets a spring-animated ink pill, and arrow keys, Home and End move between tabs.
 
-## Project previews
+### Project previews
 - Screenshots live in `public/work/<slug>.webp` (1200×611).
 - On desktop, a card follows the cursor over a project row, leans with its speed, and crossfades between rows (`ProjectPreview`).
 - On touch screens the same image sits inside the row.

@@ -9,7 +9,7 @@ export const profile = {
   github: "https://github.com/RobertsOpemipo",
   lede: "Full-stack engineer in Nigeria, building web and mobile products end to end.",
   intro:
-    "I work across Go and Postgres back ends, Next.js and Angular front ends, and React Native apps. Recent work includes a newsroom clearance platform, a profit tracker for small retailers and a gamified training platform with a Go back end.",
+    "I build back ends in .NET and Go on PostgreSQL, front ends in Next.js and Angular, and mobile apps in React Native. Professionally I ship ASP.NET Core APIs with ABP and EF Core, and Playwright test suites in C#. Recent work includes a multi-tenant learning platform in Go, a newsroom clearance platform and a profit tracker for small retailers.",
   availability: "Open to freelance projects and full-time roles.",
   approach: [
     "I care most about the parts people don't notice until they break: permissions enforced on the server, forms that explain their errors, apps that keep working when the network drops.",
@@ -17,9 +17,11 @@ export const profile = {
   ],
   offline: "Away from the keyboard: music and basketball.",
   stack: [
-    "TypeScript", "Go", "Python", "C",
+    "C#", ".NET", "ABP Framework", "EF Core",
+    "Go", "TypeScript", "Python", "C",
     "Next.js", "React", "Angular", "React Native",
-    "PostgreSQL", "Supabase", "Prisma", "Docker",
-    "Tailwind CSS", "Three.js", "Motion", "Vercel",
+    "PostgreSQL", "MySQL", "Supabase", "Prisma",
+    "Playwright", "Postman", "Docker", "GitHub Actions",
+    "WordPress", "Tailwind CSS", "Three.js", "Motion",
   ],
 } as const;

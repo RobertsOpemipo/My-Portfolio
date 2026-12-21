@@ -70,7 +70,9 @@ One ease for entrances, `cubic-bezier(0.19, 1, 0.22, 1)`. Only transform, opacit
 
 ### 3D footer
 
-The footer wordmark is your name in 3D, with the boy sitting on the O. Letters rise from the centre out as the curtain opens, the word turns slightly toward the cursor, and the letter under the cursor pops forward. He waves goodbye each time the footer opens fully, and again when the cursor comes near him.
+The footer wordmark is your name in 3D, with the boy sitting on the O. Letters rise from the centre out as the curtain opens and the word turns slightly toward the cursor. He waves goodbye each time the footer opens fully, and again when the cursor comes near him.
+
+Where the cursor passes, the letters break into particles that burst out, drift, and settle back into the letter over about two seconds (`components/three/Dissolve.ts`). The cursor lays a trail of up to 16 fading points; the solid letters' shader eats away near the trail with a grainy edge, and particles sampled on the letters' surfaces (36,000 on desktop, 14,000 on phones) fly out there. All of it runs on the GPU. Phones can't hover, so the first time the footer opens a sweep runs across the word by itself. Reduced motion turns the particles off.
 
 - Letter outlines are baked into `components/three/wordmark-glyphs.json` (about 3 KB) by `scripts/wordmark-glyphs.mjs`, from Mona Sans at weight 600 and width 125. Re-run it if the name or font changes.
 - The 3D loads only when the footer is about two screens away, and renders only while the footer is showing.

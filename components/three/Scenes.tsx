@@ -9,6 +9,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { RoundedBox } from "./RoundedBox";
 import * as THREE from "three";
 import { Boy, boyColors, makeCtrl, type BoyColors } from "./Boy";
+import { Trail, dissolvable, makeTrailUniforms, particleMaterial, sampleParticles, surfaceArea } from "./Dissolve";
 import { BOY_SCALE, BOY_SCALE_COMPACT, COMPACT_BELOW, DEPTH, EM, FIT, FOOTER_BOX, FOOTER_BOX_COMPACT, WORD, glyphs } from "./wordmark";
 
 /* ── shared ────────────────────────────────────────────── */
@@ -400,31 +401,58 @@ export interface FooterSignal {
   pointer: { x: number; y: number } | null;
 }
 
+/** Particles across the whole word; fewer on phones. Shared between letters by surface area. */
+const PARTICLES = { full: 36000, compact: 14000 };
+
 function FooterStage({ signal, reduce, rect }: { signal: FooterSignal; reduce: boolean; rect: () => DOMRect | undefined }) {
   const c = useColors();
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
   const compact = size.width < COMPACT_BELOW;
   const boyScale = compact ? BOY_SCALE_COMPACT : BOY_SCALE;
   const geos = useMemo(() => [...glyphs.word].map(glyphGeometry), []);
   useEffect(() => () => geos.forEach((g) => g.dispose()), [geos]);
+
+  // the cursor trail that breaks letters into particles; shared by every material below
+  const trailU = useMemo(() => makeTrailUniforms(), []);
+  const trail = useMemo(() => new Trail(trailU), [trailU]);
+
   // fronts in the text colour, sides a step lighter (or darker in dark mode) so the depth reads
   const mats = useMemo(() => {
     const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
     const dark = document.documentElement.dataset.mode === "dark";
     return [
-      new THREE.MeshStandardMaterial({ color: ink, roughness: 0.6 }),
-      new THREE.MeshStandardMaterial({ color: dark ? "#7d828d" : "#5b6070", roughness: 0.5 }),
+      dissolvable(new THREE.MeshStandardMaterial({ color: ink, roughness: 0.6 }), trailU),
+      dissolvable(new THREE.MeshStandardMaterial({ color: dark ? "#7d828d" : "#5b6070", roughness: 0.5 }), trailU),
     ];
-  }, [c]);
+  }, [c, trailU]);
   useEffect(() => () => mats.forEach((m) => m.dispose()), [mats]);
+
+  const dust = useMemo(() => {
+    if (reduce) return null;
+    const areas = geos.map(surfaceArea);
+    const total = areas.reduce((a, b) => a + b, 0);
+    const n = compact ? PARTICLES.compact : PARTICLES.full;
+    return geos.map((g, i) => sampleParticles(g, Math.round((n * areas[i]) / total)));
+  }, [geos, compact, reduce]);
+  useEffect(() => () => dust?.forEach((g) => g.dispose()), [dust]);
+  const dustMat = useMemo(() => {
+    const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
+    return particleMaterial(trailU, ink, c.lilac);
+  }, [c, trailU]);
+  useEffect(() => () => dustMat.dispose(), [dustMat]);
+
   const word = useRef<THREE.Group>(null);
-  const letters = useRef<(THREE.Mesh | null)[]>([]);
+  const letters = useRef<(THREE.Group | null)[]>([]);
   const seat = useRef<THREE.Group>(null);
   const ctrl = useMemo(() => ({ ...makeCtrl("idle"), sit: true, follow: true, look: { x: 0, y: 0 } }), []);
-  const st = useRef({ t: 0, waveUntil: 0, armed: true, nextNear: 0 });
+  const st = useRef({ t: 0, waveUntil: 0, armed: true, nextNear: 0, sweep: -1 });
   const ray = useMemo(() => new THREE.Raycaster(), []);
   const ndc = useMemo(() => new THREE.Vector2(), []);
   const tmp = useMemo(() => new THREE.Vector3(), []);
+  const hit = useMemo(() => new THREE.Vector3(), []);
+  const plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), []);
+  // phones can't hover, so the first time the footer opens a sweep runs across the word by itself
+  const touch = useMemo(() => !matchMedia("(hover: hover) and (pointer: fine)").matches, []);
 
   // he sits on the top of the O, at its front edge
   const oX = WORD.xs[0];
@@ -443,18 +471,26 @@ function FooterStage({ signal, reduce, rect }: { signal: FooterSignal; reduce: b
     const p = reduce ? 1 : signal.p;
     const r = rect();
     const ptr = signal.pointer;
+    dustMat.uniforms.uScale.value = gl.domElement.height / 2;
 
     // pointer in canvas NDC (can be outside -1..1 when the cursor is elsewhere on the page)
-    let over: THREE.Object3D | null = null;
+    let onWord: THREE.Vector3 | null = null;
     if (r && ptr) {
       ndc.set(((ptr.x - r.left) / r.width) * 2 - 1, -((ptr.y - r.top) / r.height) * 2 + 1);
       ctrl.look!.x = THREE.MathUtils.clamp(ndc.x + 0.7, -1.5, 1.5); // relative to the boy, who sits at the left
       ctrl.look!.y = THREE.MathUtils.clamp(ndc.y - 0.3, -1.5, 1.5);
-      if (Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1) {
+      if (Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1 && p > 0.9) {
         ray.setFromCamera(ndc, camera);
-        over = ray.intersectObjects(letters.current.filter(Boolean) as THREE.Object3D[], false)[0]?.object ?? null;
+        onWord = ray.ray.intersectPlane(plane, hit);
       }
     }
+    // the automatic sweep for touch screens: right to left along the middle of the word
+    if (s.sweep >= 0) {
+      s.sweep += dt / 1.8;
+      if (s.sweep > 1) s.sweep = -1;
+      else onWord = hit.set(THREE.MathUtils.lerp(WORD.width / 2, -WORD.width / 2, s.sweep), 0.3 + Math.sin(s.sweep * 9) * 0.12, 0);
+    }
+    if (!reduce) { trail.feed(onWord); trail.update(dt); }
 
     // the word turns a little toward the pointer, so its depth shows
     if (word.current) {
@@ -464,20 +500,21 @@ function FooterStage({ signal, reduce, rect }: { signal: FooterSignal; reduce: b
       word.current.rotation.x = THREE.MathUtils.damp(word.current.rotation.x, ty, 3, dt);
     }
 
-    // letters rise from the centre out as the curtain opens; the one under the pointer pops forward
+    // letters rise from the centre out as the curtain opens
     letters.current.forEach((m, i) => {
       if (!m) return;
       const rise = (1 - p) * (0.75 + Math.abs(i - 3) * 0.14);
-      const hot = m === over && !reduce;
-      m.position.y = THREE.MathUtils.damp(m.position.y, -rise + (hot ? 0.05 : 0), hot ? 10 : 14, dt);
-      m.position.z = THREE.MathUtils.damp(m.position.z, hot ? 0.12 : 0, 10, dt);
-      m.rotation.x = THREE.MathUtils.damp(m.rotation.x, hot ? -0.18 : 0, 10, dt);
+      m.position.y = THREE.MathUtils.damp(m.position.y, -rise, 14, dt);
     });
     // the boy rides along on the O
     if (seat.current && letters.current[0]) seat.current.position.y = letters.current[0].position.y + oTop;
 
     // say bye each time the footer opens fully, and again when the pointer comes near him
-    if (p > 0.97 && s.armed) { s.armed = false; s.waveUntil = s.t + 2.2; }
+    if (p > 0.97 && s.armed) {
+      s.armed = false;
+      s.waveUntil = s.t + 2.2;
+      if (touch && !reduce) s.sweep = 0;
+    }
     if (p < 0.5) s.armed = true;
     if (r && ptr && seat.current && s.t > s.nextNear) {
       seat.current.getWorldPosition(tmp).project(camera);
@@ -493,7 +530,10 @@ function FooterStage({ signal, reduce, rect }: { signal: FooterSignal; reduce: b
       <Lights />
       <group ref={word}>
         {geos.map((g, i) => (
-          <mesh key={i} ref={(m) => { letters.current[i] = m; }} geometry={g} material={mats} position={[WORD.xs[i], reduce ? 0 : -1, 0]} />
+          <group key={i} ref={(m) => { letters.current[i] = m; }} position={[WORD.xs[i], reduce ? 0 : -1, 0]}>
+            <mesh geometry={g} material={mats} />
+            {dust && <points geometry={dust[i]} material={dustMat} frustumCulled={false} />}
+          </group>
         ))}
         <group ref={seat} position={[oX - 0.02, reduce ? oTop : oTop - 1, DEPTH / 2 + 0.03 + boyScale * 0.04]}>
           <group position={[0, -0.88 * boyScale + 0.01, 0]} rotation={[0, 0.15, 0]} scale={boyScale}>

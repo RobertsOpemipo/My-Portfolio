@@ -79,7 +79,7 @@ The footer wordmark is your name in 3D, with the boy sitting on the O. Letters r
 
 ### Project groups
 
-Work is split into four tabs (Products, Back end, Mobile & AI, Web & 3D) so no more than four rows show at once. Each project has a `group` in `lib/projects.ts`; the tab labels come from `groups` there. The active tab gets a spring-animated ink pill, and arrow keys, Home and End move between tabs.
+Work is split into five tabs (Products, Back end, Mobile & AI, 3D & creative, Client sites) so no more than four rows show at once. Each project has a `group` in `lib/projects.ts`; the tab labels come from `groups` there. The active tab gets a spring-animated ink pill, and arrow keys, Home and End move between tabs.
 
 ### Project previews
 - Screenshots live in `public/work/<slug>.webp` (1200×611).

@@ -5,7 +5,8 @@ export const groups = [
   { id: "products", label: "Products", blurb: "Full-stack apps with real roles, data and reporting." },
   { id: "backend", label: "Back end", blurb: "Services where correctness matters more than pixels." },
   { id: "mobile", label: "Mobile & AI", blurb: "Offline-first phone apps with on-device and vision AI." },
-  { id: "web", label: "Web & 3D", blurb: "Marketing sites, client work and interactive 3D." },
+  { id: "3d", label: "3D & creative", blurb: "Interactive 3D, shaders and sound in the browser." },
+  { id: "web", label: "Client sites", blurb: "Sites built for businesses, in WordPress and Angular." },
 ] as const;
 export type Group = (typeof groups)[number]["id"];
 
@@ -133,6 +134,22 @@ export const projects: Project[] = [
     repo: gh("lagos-price-intel"),
   },
   {
+    slug: "lumen-grove",
+    image: "/work/lumen-grove.webp",
+    focus: "3D, shaders and Web Audio",
+    title: "Lumen Grove",
+    summary:
+      "A generative sound garden. Plant glowing flora on a floating island and a sweeping ray of light plays each plant as a note: the island is a circular step sequencer, with distance from the centre as pitch and angle as time.",
+    highlights: ["Sample-accurate sequencer on the audio clock", "Four synth voices from raw oscillators", "Custom shaders for ground, sky and grass", "Gardens shared in the URL"],
+    stack: ["Next.js", "React Three Fiber", "GLSL", "Web Audio API", "GSAP"],
+    categories: ["3D", "Web"],
+    group: "3d",
+    year: 2026,
+    live: "https://lumen-grove-nine.vercel.app",
+    repo: gh("lumen-grove"),
+    featured: true,
+  },
+  {
     slug: "cc-sound",
     image: "/work/cc-sound.webp",
     focus: "3D on the phone",
@@ -142,7 +159,7 @@ export const projects: Project[] = [
     highlights: ["Patch list confirmed by the sound team", "Interactive 3D hardware", "Built for Sunday-morning use on phones"],
     stack: ["Next.js", "React Three Fiber", "Three.js", "Motion"],
     categories: ["3D", "Web"],
-    group: "web",
+    group: "3d",
     year: 2026,
     live: "https://cc-sound-setup.vercel.app",
     repo: gh("cc-sound-setup"),
@@ -158,7 +175,7 @@ export const projects: Project[] = [
     highlights: ["Three.js hero", "Motion choreography"],
     stack: ["Next.js", "Three.js", "Motion"],
     categories: ["Web", "3D"],
-    group: "web",
+    group: "3d",
     year: 2026,
     live: "https://life-energy-rho.vercel.app",
     repo: gh("life-energy"),

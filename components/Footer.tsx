@@ -14,6 +14,7 @@ const hasWebGL = () => {
 
 const LINKS = [
   { label: "GitHub", href: profile.github, external: true },
+  { label: "LinkedIn", href: profile.linkedin, external: true },
   { label: "Email", href: `mailto:${profile.email}` },
   { label: "Back to top", href: "#top" },
 ];

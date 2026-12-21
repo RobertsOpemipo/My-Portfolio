@@ -72,6 +72,9 @@ export function Hero() {
             <a href={profile.github} target="_blank" rel="noopener noreferrer" className="roll-host inline-flex min-h-11 items-center font-medium">
               <Roll text="GitHub" /><span className="sr-only"> (opens in a new tab)</span>
             </a>
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="roll-host inline-flex min-h-11 items-center font-medium">
+              <Roll text="LinkedIn" /><span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </Up>
         </div>
       </div>

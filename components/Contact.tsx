@@ -32,6 +32,10 @@ export function Contact() {
             <span className="sr-only">Copy email address</span>
           </button>
           <span role="status" className="sr-only">{copied ? "Email address copied" : ""}</span>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer"
+            className="roll-host inline-flex min-h-12 items-center rounded-full border border-control px-6 font-medium transition-colors hover:border-ink">
+            <Roll text="LinkedIn" /><span className="sr-only"> (opens in a new tab)</span>
+          </a>
           <p className="text-graphite">I reply within two working days.</p>
         </Up>
       </div>

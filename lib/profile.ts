@@ -7,6 +7,7 @@ export const profile = {
   location: "Nigeria",
   email: "opemipo.roberts37@gmail.com",
   github: "https://github.com/RobertsOpemipo",
+  linkedin: "https://www.linkedin.com/in/opemipo-roberts/",
   lede: "Full-stack engineer in Nigeria, building web and mobile products end to end.",
   intro:
     "I build back ends in .NET and Go on PostgreSQL, front ends in Next.js and Angular, and mobile apps in React Native. Professionally I ship ASP.NET Core APIs with ABP and EF Core, and Playwright test suites in C#. Recent work includes a multi-tenant learning platform in Go, a newsroom clearance platform and a profit tracker for small retailers.",

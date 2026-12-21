@@ -1,7 +1,11 @@
 "use client";
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { groups, projects, type Group, type Project } from "@/lib/projects";
+import { caseStudies } from "@/lib/case-studies";
+
+const hasCase = (slug: string) => caseStudies.some((c) => c.slug === slug);
 import { Rise, Roll, Up } from "./motion/Text";
 import { ProjectPreview } from "./motion/ProjectPreview";
 
@@ -10,12 +14,13 @@ const listJoin = (xs: readonly string[]) =>
   xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
 function Row({ p, index }: { p: Project; index: number }) {
-  const primary = p.live ?? p.repo;
+  const study = hasCase(p.slug) ? `/work/${p.slug}` : null;
+  const primary = study ?? p.live ?? p.repo;
   return (
     <article
       {...(p.image
         ? { "data-preview": p.image, "data-label": p.live ? "Visit site" : "View code" }
-        : { "data-cursor": p.live ? "Visit" : p.repo ? "Code" : undefined })}
+        : { "data-cursor": study ? "Read" : p.live ? "Visit" : p.repo ? "Code" : undefined })}
       className="group relative grid gap-x-8 gap-y-3 py-8 md:grid-cols-12 md:py-10">
       {/* hover wash that sweeps in from the left */}
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -inset-x-[var(--gutter)] -z-10 origin-left scale-x-0 bg-paper transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-x-100 md:-inset-x-4" />
@@ -23,11 +28,12 @@ function Row({ p, index }: { p: Project; index: number }) {
       <header className="md:col-span-4">
         <h3 className="semi-wide text-[length:var(--text-xl)] font-semibold leading-tight tracking-[-0.02em]">
           {primary ? (
-            <a href={primary} target="_blank" rel="noopener noreferrer" className="roll-host after:absolute after:inset-0 after:content-['']">
-              <span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-2"><Roll text={p.title} /></span><span className="sr-only"> (opens in a new tab)</span>
+            <a href={primary} {...(study ? {} : { target: "_blank", rel: "noopener noreferrer" })} className="roll-host after:absolute after:inset-0 after:content-['']">
+              <span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-2"><Roll text={p.title} /></span><span className="sr-only">{study ? ": case study" : " (opens in a new tab)"}</span>
             </a>
           ) : p.title}
         </h3>
+        {study && <span className="mt-2 inline-flex rounded-full bg-lilac/40 px-2.5 py-0.5 text-xs font-medium text-ink">Case study</span>}
         <p className="mt-1 text-sm text-graphite">{p.focus} <span className="whitespace-nowrap">· {p.year}</span></p>
       </header>
       <div className="md:col-span-6">
@@ -41,6 +47,11 @@ function Row({ p, index }: { p: Project; index: number }) {
         )}
       </div>
       <div className="flex gap-6 text-sm font-medium relative z-10 md:col-span-2 md:flex-col md:items-end md:gap-2 md:pt-8">
+        {study && (
+          <Link href={study} className="inline-flex min-h-11 items-center text-violet md:min-h-0">
+            <span className="link">Read case study</span><span className="sr-only">: {p.title}</span>
+          </Link>
+        )}
         {p.live && (
           <a href={p.live} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-violet md:min-h-0">
             <span className="link">Visit site</span><span className="sr-only">: {p.title} (opens in a new tab)</span>
@@ -82,8 +93,22 @@ export function Projects() {
         <Rise as="h2" id="work-title" text="Selected work" className="wide text-[length:var(--text-3xl)] font-semibold leading-none tracking-[-0.03em]" />
         <Up as="p" delay={200} className="max-w-[40ch] text-graphite">{projects.length} projects, each picked for a different kind of problem.</Up>
       </div>
+      {/* the quickest route to how I think, for anyone short on time */}
+      <Up as="p" delay={240} className="mt-6 text-graphite">
+        Short on time? Read the case studies:{" "}
+        {caseStudies.map((c, i) => {
+          const proj = projects.find((x) => x.slug === c.slug)!;
+          return (
+            <span key={c.slug}>
+              {i > 0 && (i === caseStudies.length - 1 ? " and " : ", ")}
+              <Link href={`/work/${c.slug}`} className="link font-medium text-violet">{proj.title}</Link>
+            </span>
+          );
+        })}
+        .
+      </Up>
 
-      <Up delay={260} className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <Up delay={260} className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div role="tablist" aria-label="Project groups"
           className="-mx-[var(--gutter)] flex gap-1 overflow-x-auto px-[var(--gutter)] [scrollbar-width:none] md:mx-0 md:px-0">
           {groups.map((g, i) => {

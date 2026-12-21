@@ -34,17 +34,19 @@ export function Footer() {
 
   useEffect(() => {
     const main = document.querySelector("main");
-    if (!main || !ref.current || !mark.current) return;
+    const el = ref.current, markEl = mark.current;
+    if (!main || !el || !markEl) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const webgl = hasWebGL();
     let raf = 0;
     const update = () => {
       raf = 0;
-      const h = ref.current!.offsetHeight;
+      if (!main.isConnected) return;
+      const h = el.offsetHeight;
       const bottom = main.getBoundingClientRect().bottom;
       const p = Math.min(1, Math.max(0, (innerHeight - bottom) / h));
       signal.p = p;
-      if (!reduce) mark.current!.style.setProperty("--p", p.toFixed(3));
+      if (!reduce) markEl.style.setProperty("--p", p.toFixed(3));
       if (webgl && bottom < innerHeight * 2.5) setMount3d(true);
       setActive(p > 0.001);
     };

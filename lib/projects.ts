@@ -70,7 +70,7 @@ export const projects: Project[] = [
     title: "Vaultside",
     summary:
       "Multi-tenant corporate learning platform with single sign-on (OIDC and SAML), SCIM user provisioning, a SCORM runtime, an audit log, and an AI assistant with citations that each tenant can switch on.",
-    highlights: ["SSO and SCIM provisioning", "51 PostgreSQL migrations", "Audit log on every admin action", "CI on every push"],
+    highlights: ["SSO and SCIM provisioning", "Row-level security on 47 tables", "20 PostgreSQL migrations", "CI on every push"],
     stack: ["Go", "PostgreSQL", "Next.js", "Docker"],
     categories: ["Full-stack", "Systems"],
     group: "backend",

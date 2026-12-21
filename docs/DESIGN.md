@@ -87,3 +87,7 @@ Work is split into five tabs (Products, Back end, Mobile & AI, 3D & creative, Cl
 - Screenshots live in `public/work/<slug>.webp` (1200×611).
 - On desktop, a card follows the cursor over a project row, leans with its speed, and crossfades between rows (`ProjectPreview`).
 - On touch screens the same image sits inside the row.
+
+## Case studies
+
+`/work/[slug]` pages, generated statically from `lib/case-studies.ts` (Vaultside and the Payments API). Each follows the same order: the problem, the decisions with their trade-offs, what broke (or where it would break today), and what I'd change. Rows on the home page that have a case study get a "Case study" tag, and their title links to the study instead of the site. Keep every claim checkable against the repo; numbers (tables, migrations, tests) are counted from the source, not estimated.

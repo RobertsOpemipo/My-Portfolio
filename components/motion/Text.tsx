@@ -1,5 +1,5 @@
 "use client";
-import { createElement, type ElementType } from "react";
+import { createElement, Fragment, type ElementType } from "react";
 import { useTrigger } from "./useTrigger";
 
 type Base = { text: string; className?: string; as?: ElementType; delay?: number; trigger?: "intro" | "view"; id?: string };
@@ -63,12 +63,30 @@ export function Rule({ className = "", delay = 0, trigger = "view" }: { classNam
  * Put `roll-host` on the interactive parent (link or button).
  */
 export function Roll({ text }: { text: string }) {
+  // Letters are grouped into words, and each word clips its own copies, so a
+  // title that wraps onto two lines never shows line one's copy on line two.
+  // Lines may only break at spaces, or after "@" so an email address can wrap.
+  let i = 0;
+  const words = text.split(" ");
   return (
     <>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="roll">
-        {[...text].map((ch, i) => (
-          <span key={i} className="r" data-c={ch} style={{ "--i": i } as React.CSSProperties}>{ch}</span>
+        {words.map((word, w) => (
+          <Fragment key={w}>
+            {w > 0 && " "}
+            {word.split(/(?<=@)/).map((part, k) => (
+              <Fragment key={k}>
+                {k > 0 && <wbr />}
+                <span className="rw">
+                  {[...part].map((ch) => {
+                    const n = i++;
+                    return <span key={n} className="r" data-c={ch} style={{ "--i": n } as React.CSSProperties}>{ch}</span>;
+                  })}
+                </span>
+              </Fragment>
+            ))}
+          </Fragment>
         ))}
       </span>
     </>

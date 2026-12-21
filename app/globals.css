@@ -171,8 +171,9 @@ html.intro-lock { overflow: hidden; }
 .draw.in { animation: draw 1200ms var(--rise-ease) both; animation-delay: var(--d, 0ms); }
 @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-/* roll: .roll > .r (--i), each with a copy underneath via data-c */
-.roll { display: inline-flex; flex-wrap: wrap; overflow: hidden; line-height: 1.15; padding-block: 0.05em; vertical-align: bottom; }
+/* roll: .roll > .rw (word, clips its own letters) > .r (--i), each with a copy underneath via data-c */
+.roll { line-height: 1.15; }
+.roll .rw { display: inline-flex; overflow: hidden; padding-block: 0.05em; vertical-align: bottom; white-space: nowrap; }
 .roll .r { position: relative; display: inline-block; white-space: pre; transition: transform 550ms var(--rise-ease); transition-delay: calc(var(--i) * 14ms); }
 .roll .r::after { content: attr(data-c); position: absolute; left: 0; top: 112%; }
 @media (hover: hover) {

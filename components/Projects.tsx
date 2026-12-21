@@ -28,7 +28,7 @@ function Row({ p, index }: { p: Project; index: number }) {
             </a>
           ) : p.title}
         </h3>
-        <p className="mt-1 text-sm text-graphite">{p.focus} · {p.year}</p>
+        <p className="mt-1 text-sm text-graphite">{p.focus} <span className="whitespace-nowrap">· {p.year}</span></p>
       </header>
       <div className="md:col-span-6">
         <p className="max-w-[58ch]">{p.summary}</p>

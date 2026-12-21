@@ -26,6 +26,8 @@ export interface BoyCtrl {
   onStep?: () => void;
   /** Where to look, in -1..1 viewport coords. Falls back to the canvas pointer. */
   look?: { x: number; y: number };
+  /** Sit on a ledge: hips at the origin's height + 0.88, shins hanging over the front. Combines with idle / wave. */
+  sit?: boolean;
 }
 export const makeCtrl = (mode: BoyMode = "idle"): BoyCtrl => ({ mode, speed: 0, follow: false });
 
@@ -96,7 +98,15 @@ export function Boy({ ctrl, colors, animate = true }: { ctrl: BoyCtrl; colors: B
     } else if (ctrl.mode === "lost") {
       tShRz = -2.2; tShRx = -0.6; tElR = -1.9 + Math.sin(st.t * 8) * 0.12; // hand on head, scratching
       tShLz = -0.15; tElL = -0.4;
-    } else if (!walking) {
+    }
+    if (ctrl.sit) {
+      // thighs forward, shins hanging, feet swinging out of step with each other
+      const kick = Math.sin(st.t * 2.3);
+      tThL = -1.5 + kick * 0.06; tThR = -1.5 - kick * 0.06;
+      tKnL = 1.4 + kick * 0.3; tKnR = 1.4 - kick * 0.3;
+      bodyY = 0; lean = -0.06;
+      if (ctrl.mode !== "wave") { tShLz = -0.22; tShRz = 0.22; tShLx = tShRx = -0.35; tElL = tElR = -0.5; } // hands resting on the ledge
+    } else if (ctrl.mode !== "wave" && ctrl.mode !== "cheer" && ctrl.mode !== "lost" && !walking) {
       // idle weight shift
       const shift = Math.sin(st.t * 0.7);
       tKnL = 0.06 + Math.max(0, shift) * 0.12;
@@ -116,7 +126,7 @@ export function Boy({ ctrl, colors, animate = true }: { ctrl: BoyCtrl; colors: B
     J(elL.current, tElL); J(elR.current, tElR, tElRz);
 
     if (root.current) {
-      root.current.position.y = damp(root.current.position.y, bodyY - (ctrl.mode === "cheer" ? 0 : (tKnL + tKnR) * 0.02), 18, dt);
+      root.current.position.y = damp(root.current.position.y, bodyY - (ctrl.mode === "cheer" || ctrl.sit ? 0 : (tKnL + tKnR) * 0.02), 18, dt);
     }
     if (hips.current) {
       hips.current.rotation.y = damp(hips.current.rotation.y, sn * 0.12 * a, 10, dt);

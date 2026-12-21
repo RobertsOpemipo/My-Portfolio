@@ -1,6 +1,6 @@
 "use client";
 /**
- * The three places the boy appears. All share one lazily loaded chunk (three + R3F + drei).
+ * The places the boy appears: loader, hero, 404 and footer. All share one lazily loaded chunk (three + R3F).
  * Each scene: procedural geometry only, frame-rate-independent animation, transparent canvas,
  * DPR capped at 1.75, paused when its canvas is offscreen.
  */
@@ -9,6 +9,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { RoundedBox } from "./RoundedBox";
 import * as THREE from "three";
 import { Boy, boyColors, makeCtrl, type BoyColors } from "./Boy";
+import { BOY_SCALE, BOY_SCALE_COMPACT, COMPACT_BELOW, DEPTH, EM, FIT, FOOTER_BOX, FOOTER_BOX_COMPACT, WORD, glyphs } from "./wordmark";
 
 /* ── shared ────────────────────────────────────────────── */
 function useMode() {
@@ -346,6 +347,181 @@ export function LostCanvas() {
       <Canvas dpr={[1, 1.75]} gl={glProps} camera={{ position: [0, 1.1, 5.2], fov: 30 }}
         onCreated={() => requestAnimationFrame(() => setReady(true))}>
         <LostStage />
+      </Canvas>
+    </div>
+  );
+}
+
+/* ── FOOTER: your name in 3D, and the boy sitting on the O waving goodbye ── */
+
+function glyphGeometry(ch: string) {
+  const g = glyphs.glyphs[ch as keyof typeof glyphs.glyphs];
+  const sp = new THREE.ShapePath();
+  const t = g.d.split(" ");
+  let i = 0;
+  const n = () => +t[i++];
+  while (i < t.length) {
+    switch (t[i++]) {
+      case "M": sp.moveTo(n(), n()); break;
+      case "L": sp.lineTo(n(), n()); break;
+      case "Q": sp.quadraticCurveTo(n(), n(), n(), n()); break;
+      case "C": sp.bezierCurveTo(n(), n(), n(), n(), n(), n()); break;
+    }
+  }
+  const depth = DEPTH / EM;
+  const geo = new THREE.ExtrudeGeometry(sp.toShapes(), {
+    depth, curveSegments: 8, bevelEnabled: true, bevelThickness: 16, bevelSize: 9, bevelSegments: 3,
+  });
+  geo.translate(-g.a / 2, 0, -depth / 2); // pivot at the letter's centre, on the baseline
+  geo.scale(EM, EM, EM);
+  return geo;
+}
+
+/** Fits the word to the canvas width and looks at it from slightly above, so the letter tops read as 3D. */
+function FitWord({ box }: { box: { bottom: number; top: number } }) {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const visW = WORD.width * FIT;
+    const d = visW / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * (size.width / size.height));
+    const cy = (box.top + box.bottom) / 2;
+    const elev = THREE.MathUtils.degToRad(7);
+    cam.position.set(0, cy + Math.sin(elev) * d, Math.cos(elev) * d);
+    cam.lookAt(0, cy, 0);
+    cam.updateProjectionMatrix();
+  }, [camera, size, box]);
+  return null;
+}
+
+export interface FooterSignal {
+  /** Curtain progress, 0 (closed) → 1 (fully open). */
+  p: number;
+  /** Pointer in page pixels; null when it has left the window. */
+  pointer: { x: number; y: number } | null;
+}
+
+function FooterStage({ signal, reduce, rect }: { signal: FooterSignal; reduce: boolean; rect: () => DOMRect | undefined }) {
+  const c = useColors();
+  const { camera, size } = useThree();
+  const compact = size.width < COMPACT_BELOW;
+  const boyScale = compact ? BOY_SCALE_COMPACT : BOY_SCALE;
+  const geos = useMemo(() => [...glyphs.word].map(glyphGeometry), []);
+  useEffect(() => () => geos.forEach((g) => g.dispose()), [geos]);
+  // fronts in the text colour, sides a step lighter (or darker in dark mode) so the depth reads
+  const mats = useMemo(() => {
+    const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
+    const dark = document.documentElement.dataset.mode === "dark";
+    return [
+      new THREE.MeshStandardMaterial({ color: ink, roughness: 0.6 }),
+      new THREE.MeshStandardMaterial({ color: dark ? "#7d828d" : "#5b6070", roughness: 0.5 }),
+    ];
+  }, [c]);
+  useEffect(() => () => mats.forEach((m) => m.dispose()), [mats]);
+  const word = useRef<THREE.Group>(null);
+  const letters = useRef<(THREE.Mesh | null)[]>([]);
+  const seat = useRef<THREE.Group>(null);
+  const ctrl = useMemo(() => ({ ...makeCtrl("idle"), sit: true, follow: true, look: { x: 0, y: 0 } }), []);
+  const st = useRef({ t: 0, waveUntil: 0, armed: true, nextNear: 0 });
+  const ray = useMemo(() => new THREE.Raycaster(), []);
+  const ndc = useMemo(() => new THREE.Vector2(), []);
+  const tmp = useMemo(() => new THREE.Vector3(), []);
+
+  // he sits on the top of the O, at its front edge
+  const oX = WORD.xs[0];
+  const oTop = 738 * EM;
+
+  useEffect(() => {
+    const wave = () => { st.current.waveUntil = st.current.t + 1.8; };
+    window.addEventListener("boy:wave", wave);
+    return () => window.removeEventListener("boy:wave", wave);
+  }, []);
+
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 1 / 30);
+    const s = st.current;
+    s.t += dt;
+    const p = reduce ? 1 : signal.p;
+    const r = rect();
+    const ptr = signal.pointer;
+
+    // pointer in canvas NDC (can be outside -1..1 when the cursor is elsewhere on the page)
+    let over: THREE.Object3D | null = null;
+    if (r && ptr) {
+      ndc.set(((ptr.x - r.left) / r.width) * 2 - 1, -((ptr.y - r.top) / r.height) * 2 + 1);
+      ctrl.look!.x = THREE.MathUtils.clamp(ndc.x + 0.7, -1.5, 1.5); // relative to the boy, who sits at the left
+      ctrl.look!.y = THREE.MathUtils.clamp(ndc.y - 0.3, -1.5, 1.5);
+      if (Math.abs(ndc.x) <= 1 && Math.abs(ndc.y) <= 1) {
+        ray.setFromCamera(ndc, camera);
+        over = ray.intersectObjects(letters.current.filter(Boolean) as THREE.Object3D[], false)[0]?.object ?? null;
+      }
+    }
+
+    // the word turns a little toward the pointer, so its depth shows
+    if (word.current) {
+      const tx = reduce || !ptr ? 0 : THREE.MathUtils.clamp(ndc.x, -1.2, 1.2) * 0.06;
+      const ty = reduce || !ptr ? 0 : THREE.MathUtils.clamp(-ndc.y, -1.2, 1.2) * 0.05;
+      word.current.rotation.y = THREE.MathUtils.damp(word.current.rotation.y, tx, 3, dt);
+      word.current.rotation.x = THREE.MathUtils.damp(word.current.rotation.x, ty, 3, dt);
+    }
+
+    // letters rise from the centre out as the curtain opens; the one under the pointer pops forward
+    letters.current.forEach((m, i) => {
+      if (!m) return;
+      const rise = (1 - p) * (0.75 + Math.abs(i - 3) * 0.14);
+      const hot = m === over && !reduce;
+      m.position.y = THREE.MathUtils.damp(m.position.y, -rise + (hot ? 0.05 : 0), hot ? 10 : 14, dt);
+      m.position.z = THREE.MathUtils.damp(m.position.z, hot ? 0.12 : 0, 10, dt);
+      m.rotation.x = THREE.MathUtils.damp(m.rotation.x, hot ? -0.18 : 0, 10, dt);
+    });
+    // the boy rides along on the O
+    if (seat.current && letters.current[0]) seat.current.position.y = letters.current[0].position.y + oTop;
+
+    // say bye each time the footer opens fully, and again when the pointer comes near him
+    if (p > 0.97 && s.armed) { s.armed = false; s.waveUntil = s.t + 2.2; }
+    if (p < 0.5) s.armed = true;
+    if (r && ptr && seat.current && s.t > s.nextNear) {
+      seat.current.getWorldPosition(tmp).project(camera);
+      const bx = r.left + ((tmp.x + 1) / 2) * r.width, by = r.top + ((1 - tmp.y) / 2) * r.height;
+      if (Math.hypot(ptr.x - bx, ptr.y - by) < Math.max(70, r.width * 0.06)) { s.waveUntil = s.t + 1.6; s.nextNear = s.t + 4; }
+    }
+    ctrl.mode = !reduce && s.t < s.waveUntil ? "wave" : "idle";
+  });
+
+  return (
+    <>
+      <FitWord box={compact ? FOOTER_BOX_COMPACT : FOOTER_BOX} />
+      <Lights />
+      <group ref={word}>
+        {geos.map((g, i) => (
+          <mesh key={i} ref={(m) => { letters.current[i] = m; }} geometry={g} material={mats} position={[WORD.xs[i], reduce ? 0 : -1, 0]} />
+        ))}
+        <group ref={seat} position={[oX - 0.02, reduce ? oTop : oTop - 1, DEPTH / 2 + 0.03 + boyScale * 0.04]}>
+          <group position={[0, -0.88 * boyScale + 0.01, 0]} rotation={[0, 0.15, 0]} scale={boyScale}>
+            <Boy ctrl={ctrl} colors={c} />
+          </group>
+        </group>
+      </group>
+    </>
+  );
+}
+
+export function FooterCanvas({ signal, active, onReady }: { signal: FooterSignal; active: boolean; onReady: () => void }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const reduce = usePrefersReducedMotion();
+  // with reduced motion: render until the pose settles, then hold a still frame
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!reduce) return;
+    const id = setTimeout(() => setSettled(true), 1500);
+    return () => clearTimeout(id);
+  }, [reduce]);
+  const rect = useMemo(() => () => wrap.current?.getBoundingClientRect(), []);
+  return (
+    <div ref={wrap} className="absolute inset-0">
+      <Canvas dpr={[1, 1.75]} gl={glProps} camera={{ fov: 20, near: 0.1, far: 100 }}
+        frameloop={!active ? "never" : reduce && settled ? "demand" : "always"}
+        onCreated={() => requestAnimationFrame(onReady)}>
+        <FooterStage signal={signal} reduce={reduce} rect={rect} />
       </Canvas>
     </div>
   );

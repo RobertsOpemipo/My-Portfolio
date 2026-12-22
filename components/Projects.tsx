@@ -34,7 +34,7 @@ function Row({ p, index }: { p: Project; index: number }) {
           ) : p.title}
         </h3>
         {study && <span className="mt-2 inline-flex rounded-full bg-lilac/40 px-2.5 py-0.5 text-xs font-medium text-ink">Case study</span>}
-        <p className="mt-1 text-sm text-graphite">{p.focus} <span className="whitespace-nowrap">· {p.year}</span></p>
+        <p className="mt-1 text-sm text-graphite">{p.focus}</p>
       </header>
       <div className="md:col-span-6">
         <p className="max-w-[58ch]">{p.summary}</p>

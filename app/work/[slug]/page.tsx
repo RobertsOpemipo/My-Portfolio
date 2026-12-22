@@ -55,7 +55,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <Link href="/#work" className="inline-flex min-h-11 items-center text-sm text-graphite hover:text-ink">
               <span aria-hidden="true" className="mr-2">←</span>All work
             </Link>
-            <p className="mt-6 text-sm text-graphite">Case study · {p.focus} · {p.year}</p>
+            <p className="mt-6 text-sm text-graphite">Case study · {p.focus}</p>
             <Rise as="h1" trigger="intro" text={p.title}
               className="wide mt-3 block text-[length:var(--text-display)] font-semibold leading-[0.9] tracking-[-0.05em]" />
             <Up trigger="intro" delay={200} as="p" className="mt-8 max-w-[40ch] text-[length:var(--text-xl)] leading-snug tracking-[-0.01em]">
